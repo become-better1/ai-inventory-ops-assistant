@@ -12,6 +12,10 @@ from service_types import DomainError, text
 
 TABLES = {'items', 'purchase_records', 'item_events', 'rooms', 'consumption_rules', 'routine_flows', 'routine_stages', 'behavior_rules'}
 
+TABLES.update({'growth_goals', 'growth_revisions', 'growth_days', 'growth_evidence',
+               'growth_reviews', 'growth_prompts'})
+
+
 def dump(value):
     return json.dumps(value, ensure_ascii=False, sort_keys=True, allow_nan=False)
 
@@ -59,6 +63,20 @@ class Writer:
             quantity=item['quantity'], amount_minor=amount, currency=currency))
 
     def validate(self):
+        # A soft delete must not orphan later growth observations.
+        for table, key in self.changes:
+            if table not in ('growth_goals', 'growth_revisions', 'growth_days'):
+                continue
+            if not self.get(table, key)['is_void']:
+                continue
+            refs = {'growth_goals': [(t, 'goal_id') for t in TABLES
+                                     if t.startswith('growth_') and t != table],
+                    'growth_revisions': [('growth_days', 'revision_id')],
+                    'growth_days': [('growth_evidence', 'day_id')]}
+            for child, column in refs[table]:
+                if self.c.execute(f'SELECT 1 FROM {child} WHERE {column}=? AND is_void=0',
+                                  (key,)).fetchone():
+                    raise ValueError('Later growth records prevent undo')
         validate_unique_orders(self.c)
         validate_behaviors(self.c)
         rule_contents = set()

@@ -4077,6 +4077,1085 @@
         "destructiveHint": true,
         "openWorldHint": false
       }
+    },
+    {
+      "name": "get_growth_goal",
+      "description": "读取当前或历史成长目标、有效方案、今日记录及提示资格。today 用用户本地日期。",
+      "inputSchema": {
+        "type": "object",
+        "$defs": {
+          "Lookup": {
+            "additionalProperties": false,
+            "properties": {
+              "today": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "title": "Today",
+                "type": "string"
+              },
+              "goal_id": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Goal Id"
+              },
+              "stage_confirmed": {
+                "default": false,
+                "title": "Stage Confirmed",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "today"
+            ],
+            "title": "Lookup",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "request": {
+            "$ref": "#/$defs/Lookup"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "get_growth_goalArguments"
+      },
+      "outputSchema": {
+        "$defs": {
+          "JsonValue": {}
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "get_growth_goalDictOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "change_growth_goal",
+      "description": "启用、修订、暂停、恢复、结束、切换或恢复旧方向。新方向首次启用需确认；已有目标传当前版本。",
+      "inputSchema": {
+        "type": "object",
+        "$defs": {
+          "Change": {
+            "additionalProperties": false,
+            "properties": {
+              "request_key": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Request Key",
+                "type": "string"
+              },
+              "today": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "title": "Today",
+                "type": "string"
+              },
+              "authorized": {
+                "title": "Authorized",
+                "type": "boolean"
+              },
+              "action": {
+                "enum": [
+                  "start",
+                  "revise",
+                  "pause",
+                  "resume",
+                  "end",
+                  "switch",
+                  "restore"
+                ],
+                "title": "Action",
+                "type": "string"
+              },
+              "reason": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Reason",
+                "type": "string"
+              },
+              "confirmed": {
+                "title": "Confirmed",
+                "type": "boolean"
+              },
+              "direction": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Direction"
+              },
+              "plan": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Plan"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "goal_id": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Goal Id"
+              },
+              "expected_version": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Expected Version"
+              },
+              "restore_id": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Restore Id"
+              },
+              "restore_version": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Restore Version"
+              },
+              "delegated_basis": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Delegated Basis"
+              },
+              "feedback": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Feedback"
+              },
+              "low_impact": {
+                "default": false,
+                "title": "Low Impact",
+                "type": "boolean"
+              },
+              "conflict": {
+                "default": false,
+                "title": "Conflict",
+                "type": "boolean"
+              },
+              "review_id": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Review Id"
+              }
+            },
+            "required": [
+              "request_key",
+              "today",
+              "authorized",
+              "action",
+              "reason",
+              "confirmed"
+            ],
+            "title": "Change",
+            "type": "object"
+          },
+          "Plan": {
+            "additionalProperties": false,
+            "properties": {
+              "motivation": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Motivation",
+                "type": "string"
+              },
+              "ease": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Ease",
+                "type": "string"
+              },
+              "anchor": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Anchor",
+                "type": "string"
+              },
+              "core": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Core",
+                "type": "string"
+              },
+              "minimum": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Minimum",
+                "type": "string"
+              },
+              "ideal": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Ideal",
+                "type": "string"
+              },
+              "helpers": {
+                "items": {
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "title": "Helpers",
+                "type": "array"
+              },
+              "resources": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Resources"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              }
+            },
+            "required": [
+              "motivation",
+              "ease",
+              "anchor",
+              "core",
+              "minimum",
+              "ideal"
+            ],
+            "title": "Plan",
+            "type": "object"
+          },
+          "Resources": {
+            "additionalProperties": false,
+            "properties": {
+              "question": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Question",
+                "type": "string"
+              },
+              "available": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Available",
+                "type": "string"
+              },
+              "gap": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Gap",
+                "type": "string"
+              },
+              "strategy": {
+                "enum": [
+                  "existing",
+                  "manual",
+                  "compare",
+                  "proposal",
+                  "defer"
+                ],
+                "title": "Strategy",
+                "type": "string"
+              },
+              "rationale": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Rationale",
+                "type": "string"
+              }
+            },
+            "required": [
+              "question",
+              "available",
+              "gap",
+              "strategy",
+              "rationale"
+            ],
+            "title": "Resources",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "request": {
+            "$ref": "#/$defs/Change"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "change_growth_goalArguments"
+      },
+      "outputSchema": {
+        "$defs": {
+          "JsonValue": {}
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "change_growth_goalDictOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "record_growth_practice",
+      "description": "保存授权的实践摘要。day 为行为锚点日期，补充或更正传 day_version。冲突保留来源。",
+      "inputSchema": {
+        "type": "object",
+        "$defs": {
+          "Practice": {
+            "additionalProperties": false,
+            "properties": {
+              "request_key": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Request Key",
+                "type": "string"
+              },
+              "today": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "title": "Today",
+                "type": "string"
+              },
+              "authorized": {
+                "title": "Authorized",
+                "type": "boolean"
+              },
+              "goal_id": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Goal Id",
+                "type": "string"
+              },
+              "expected_version": {
+                "exclusiveMinimum": 0,
+                "title": "Expected Version",
+                "type": "integer"
+              },
+              "day": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "title": "Day",
+                "type": "string"
+              },
+              "source": {
+                "enum": [
+                  "user",
+                  "conversation",
+                  "authorized_summary",
+                  "correction"
+                ],
+                "title": "Source",
+                "type": "string"
+              },
+              "summary": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Summary",
+                "type": "string"
+              },
+              "observed_at": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Observed At",
+                "type": "string"
+              },
+              "day_version": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Day Version"
+              },
+              "revision_id": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Revision Id"
+              },
+              "helper": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Helper"
+              },
+              "level": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "ideal",
+                      "minimum_only",
+                      "minimum_met",
+                      "partial",
+                      "missed",
+                      "no_opportunity",
+                      "unknown"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Level"
+              },
+              "feeling": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Feeling"
+              },
+              "effect": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Effect"
+              },
+              "barrier": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Barrier"
+              },
+              "overall": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Overall"
+              },
+              "metric": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Metric"
+              },
+              "value": {
+                "anyOf": [
+                  {
+                    "type": "number"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Value"
+              },
+              "unit": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Unit"
+              },
+              "disputed": {
+                "default": false,
+                "title": "Disputed",
+                "type": "boolean"
+              },
+              "trigger": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "resistance",
+                      "blocked",
+                      "adverse",
+                      "no_effect"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Trigger"
+              }
+            },
+            "required": [
+              "request_key",
+              "today",
+              "authorized",
+              "goal_id",
+              "expected_version",
+              "day",
+              "source",
+              "summary",
+              "observed_at"
+            ],
+            "title": "Practice",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "request": {
+            "$ref": "#/$defs/Practice"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "record_growth_practiceArguments"
+      },
+      "outputSchema": {
+        "$defs": {
+          "JsonValue": {}
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "record_growth_practiceDictOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "record_growth_prompt",
+      "description": "仅记录实际询问、跳过、拒绝或重新允许提示。阶段未确认时不提醒练习。",
+      "inputSchema": {
+        "type": "object",
+        "$defs": {
+          "Prompt": {
+            "additionalProperties": false,
+            "properties": {
+              "request_key": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Request Key",
+                "type": "string"
+              },
+              "today": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "title": "Today",
+                "type": "string"
+              },
+              "authorized": {
+                "title": "Authorized",
+                "type": "boolean"
+              },
+              "goal_id": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Goal Id",
+                "type": "string"
+              },
+              "expected_version": {
+                "exclusiveMinimum": 0,
+                "title": "Expected Version",
+                "type": "integer"
+              },
+              "kind": {
+                "enum": [
+                  "practice",
+                  "review"
+                ],
+                "title": "Kind",
+                "type": "string"
+              },
+              "outcome": {
+                "enum": [
+                  "asked",
+                  "skipped",
+                  "declined",
+                  "enable"
+                ],
+                "title": "Outcome",
+                "type": "string"
+              },
+              "stage_confirmed": {
+                "default": false,
+                "title": "Stage Confirmed",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "request_key",
+              "today",
+              "authorized",
+              "goal_id",
+              "expected_version",
+              "kind",
+              "outcome"
+            ],
+            "title": "Prompt",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "request": {
+            "$ref": "#/$defs/Prompt"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "record_growth_promptArguments"
+      },
+      "outputSchema": {
+        "$defs": {
+          "JsonValue": {}
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "record_growth_promptDictOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_growth_review",
+      "description": "随时查询指定区间的证据、分版本统计与历史报告。按机会统计，资料不足不判失败。",
+      "inputSchema": {
+        "type": "object",
+        "$defs": {
+          "Window": {
+            "additionalProperties": false,
+            "properties": {
+              "goal_id": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Goal Id",
+                "type": "string"
+              },
+              "start": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "title": "Start",
+                "type": "string"
+              },
+              "end": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "title": "End",
+                "type": "string"
+              },
+              "today": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "title": "Today",
+                "type": "string"
+              }
+            },
+            "required": [
+              "goal_id",
+              "start",
+              "end",
+              "today"
+            ],
+            "title": "Window",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "request": {
+            "$ref": "#/$defs/Window"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "get_growth_reviewArguments"
+      },
+      "outputSchema": {
+        "$defs": {
+          "JsonValue": {}
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "get_growth_reviewDictOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "save_growth_review",
+      "description": "使用最新 basis 保存或纠正复盘，区分行动、效果、整体变化、假设和决定。不改变目标。",
+      "inputSchema": {
+        "type": "object",
+        "$defs": {
+          "Report": {
+            "additionalProperties": false,
+            "properties": {
+              "goal_id": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Goal Id",
+                "type": "string"
+              },
+              "start": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "title": "Start",
+                "type": "string"
+              },
+              "end": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "title": "End",
+                "type": "string"
+              },
+              "today": {
+                "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                "title": "Today",
+                "type": "string"
+              },
+              "request_key": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Request Key",
+                "type": "string"
+              },
+              "authorized": {
+                "title": "Authorized",
+                "type": "boolean"
+              },
+              "expected_version": {
+                "exclusiveMinimum": 0,
+                "title": "Expected Version",
+                "type": "integer"
+              },
+              "basis": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Basis",
+                "type": "string"
+              },
+              "action_result": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Action Result",
+                "type": "string"
+              },
+              "effect": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Effect",
+                "type": "string"
+              },
+              "overall": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Overall",
+                "type": "string"
+              },
+              "hypothesis": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Hypothesis",
+                "type": "string"
+              },
+              "assessment": {
+                "enum": [
+                  "uncertain",
+                  "supported",
+                  "rejected"
+                ],
+                "title": "Assessment",
+                "type": "string"
+              },
+              "counterevidence": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Counterevidence",
+                "type": "string"
+              },
+              "advice": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Advice",
+                "type": "string"
+              },
+              "decision": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Decision",
+                "type": "string"
+              },
+              "review_id": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Review Id"
+              },
+              "review_version": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Review Version"
+              }
+            },
+            "required": [
+              "goal_id",
+              "start",
+              "end",
+              "today",
+              "request_key",
+              "authorized",
+              "expected_version",
+              "basis",
+              "action_result",
+              "effect",
+              "overall",
+              "hypothesis",
+              "assessment",
+              "counterevidence",
+              "advice",
+              "decision"
+            ],
+            "title": "Report",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "request": {
+            "$ref": "#/$defs/Report"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "save_growth_reviewArguments"
+      },
+      "outputSchema": {
+        "$defs": {
+          "JsonValue": {}
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "save_growth_reviewDictOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
     }
   ]
 }

@@ -19,7 +19,9 @@
 
 ## 数据模型
 
-五张核心表：items、purchase_records、item_events、consumption_rules、rooms。
+五张消费与物品核心表：items、purchase_records、item_events、consumption_rules、rooms。
+
+成长记录使用 growth_goals、growth_revisions、growth_days、growth_evidence、growth_reviews、growth_prompts。部分唯一索引约束当前目标和每日结论。测试见 test_growth.py 和 test_migrations.py。
 
 三张辅助表：operations 保存操作与幂等信息；operation_changes 保存变更快照；schema_migrations 保存结构版本和建表校验值。
 

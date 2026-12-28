@@ -10,9 +10,10 @@ from file_lock import file_lock, lock_path
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_DB = ROOT / 'data' / 'personal.sqlite3'
-CURRENT_VERSION = 2
+CURRENT_VERSION = 3
 # Immutable migration identities; historical files must never be regenerated in place.
-MIGRATIONS = [(1, 'initial_schema', 'schema.sql', '02d083ae13fb88f3b5a0463f0aadecd794d172d572f6aa2ebc19e2bbdd338ee4'), (2, 'behavior_routines', 'migrations/002_behavior_routines.sql', 'a43e923a31f05b8976089b60c38457a9c8c9cd2bef3a763b4e0d35b74653e596')]
+MIGRATIONS = [(1, 'initial_schema', 'schema.sql', '02d083ae13fb88f3b5a0463f0aadecd794d172d572f6aa2ebc19e2bbdd338ee4'), (2, 'behavior_routines', 'migrations/002_behavior_routines.sql', 'a43e923a31f05b8976089b60c38457a9c8c9cd2bef3a763b4e0d35b74653e596'),
+              (3, 'growth', 'migrations/003_growth.sql', '2165a20622373820e2ace17984f70ced46d34b9f28860e4f81b7e6b976767990')]
 
 
 def now():
@@ -101,7 +102,7 @@ def apply_pending(conn, version):
 
 
 def initialize(path=DEFAULT_DB):
-    """Create a new v2 DB; never silently upgrade an existing v1 database."""
+    """Create a new v3 DB; never silently upgrade an existing older database."""
     path = Path(path).resolve()
     path.parent.mkdir(parents=True, exist_ok=True)
     with file_lock(lock_path(path, 'write'), timeout=5), closing(connect(path)) as conn:
@@ -120,7 +121,7 @@ def initialize(path=DEFAULT_DB):
 
 
 def migrate(path, *, backup_directory=None):
-    """Explicit offline upgrade, preserving a verified v1 backup before any DDL."""
+    """Explicit offline upgrade, preserving a verified offline backup before any DDL."""
     from maintenance import snapshot, verify_backup
     path = Path(path).resolve()
     if not path.is_file():

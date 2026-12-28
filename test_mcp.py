@@ -37,6 +37,28 @@ class MCPChecks(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result['ok'])
         return result['data']
 
+    async def test_growth_round_trip(self):
+        from test_growth import D, PLAN
+        common = dict(today=D, authorized=True)
+        start = await self.call('change_growth_goal', **common, request_key='g', action='start',
+                                confirmed=True, reason='练习', direction='沟通', plan=PLAN)
+        self.assertTrue(start['ok'], start)
+        g = (await self.call('get_growth_goal', today=D))['data']['goal']
+        related = dict(common, goal_id=g['id'], expected_version=g['version'])
+        prompt = await self.call('record_growth_prompt', **related, request_key='p',
+                                 kind='practice', outcome='asked', stage_confirmed=True)
+        self.assertTrue(prompt['ok'], prompt)
+        daily = await self.call('record_growth_practice', **related, request_key='d', day=D,
+                                source='user', summary='表达了观点', observed_at=D, level='minimum_met')
+        self.assertTrue(daily['ok'], daily)
+        r = await self.call('get_growth_review', today=D, goal_id=g['id'], start=D, end=D)
+        self.assertEqual(r['data']['minimum'], 1)
+        saved = await self.call('save_growth_review', **related, request_key='r',
+                                start=D, end=D, basis=r['data']['basis'], action_result='已表达',
+                                effect='未知', overall='未知', hypothesis='需要更多练习',
+                                assessment='uncertain', counterevidence='暂无', advice='继续', decision='继续')
+        self.assertTrue(saved['ok'], saved)
+
     async def test_schema_discovery_and_annotations(self):
         tools=(await self.client.list_tools()).tools
         self.assertEqual({t.name for t in tools},set(DESCRIPTIONS))

@@ -3,6 +3,7 @@ from contextlib import closing
 from database import connect, initialize, DEFAULT_DB
 from spending import summarize_spending
 from transactions import TransactionOperations, dump
+from growth import GrowthOperations
 from rooms import RoomOperations
 from rules import RuleOperations
 from behaviors import BehaviorOperations
@@ -22,7 +23,7 @@ class PossibleDuplicate(ValueError):
         super().__init__('Possible existing item; match it or confirm a distinct addition')
         self.candidates = candidates
 
-class Assistant(TransactionOperations, RoomOperations, RuleOperations, QuantityOperations, BehaviorOperations, BehaviorMatching, BehaviorPlanOperations):
+class Assistant(TransactionOperations, GrowthOperations, RoomOperations, RuleOperations, QuantityOperations, BehaviorOperations, BehaviorMatching, BehaviorPlanOperations):
     def __init__(self, path=DEFAULT_DB):
         self.path = initialize(path)
 
