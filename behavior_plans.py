@@ -6,6 +6,7 @@ import json
 from pathlib import Path
 import sqlite3
 from behaviors import live
+from transactions import Writer
 from database import connect
 from service_types import DomainError, text
 
@@ -48,9 +49,7 @@ def normalize(actions):
 
 
 def replay(api, writer, actions, reserved=None):
-    # Import lazily: service imports this mixin, and remains independent of MCP/Pydantic.
-    from service import _Writer
-    class PlanWriter(_Writer):
+    class PlanWriter(Writer):
         def __init__(self):
             super().__init__(writer.c,writer.op)
             self.changes=writer.changes
@@ -179,7 +178,6 @@ def plan_digest(plan):
 
 class BehaviorPlanOperations:
     def preview_behavior_plan(self, *, actions):
-        from service import _Writer
         actions=normalize(actions)
         # SQLite backup gives a consistent snapshot; simulation never writes the source.
         with closing(connect(self.path)) as source, closing(sqlite3.connect(':memory:')) as simulation:
@@ -188,7 +186,7 @@ class BehaviorPlanOperations:
             simulation.execute('PRAGMA foreign_keys=ON')
             before=state(simulation)
             simulation.execute('BEGIN')
-            writer=_Writer(simulation,'preview')
+            writer=Writer(simulation,'preview')
             output=replay(self,writer,actions)
             affected=[dict(entity_type=table,entity_id=key,before=old,after=writer.get(table,key))
                       for (table,key),old in writer.changes.items()]
