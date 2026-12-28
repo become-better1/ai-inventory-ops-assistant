@@ -30,13 +30,13 @@
 
 正式规格记录当前关键行为，每份列出对应的测试模块。库存、订单、退货、消费汇总与房间归类共用写入保护；行为计划先在隔离副本预览，再确认执行。修改前对照相关规格和测试，完成后运行 `openspec validate --all --strict`。
 
-## 持续成长目标（本地实现）
+## 持续成长目标（v3 已上线）
 
 助手的长期方向是帮助用户接纳真实状态，解决现实问题，逐步提升能力和改善生活。当前版本可以按用户确认的阶段提醒行动。用户可以跨天练习一个成长目标，分别观察行动、实际效果和整体生活变化。
 
 [产品说明与使用示例](docs/growth-goals.md) · [OpenSpec 提案](openspec/changes/archive/2026-12-28-add-continuous-growth-goals/proposal.md) · [实施清单](openspec/changes/archive/2026-12-28-add-continuous-growth-goals/tasks.md)
 
-新增六个 MCP 工具，支持目标调整、实践记录和对话中的周期复盘。旧库启动前需[离线升级到 v3](docs/deployment.md)，然后刷新客户端工具列表。当前仅完成本地验证，未部署到正式实例。
+新增六个 MCP 工具，支持目标调整、实践记录和对话中的周期复盘。旧库启动前需[离线升级到 v3](docs/deployment.md)，然后刷新客户端工具列表。正式实例已完成 v3 升级和客户端工具刷新。后续发布可使用[Workbench CLI 与部署 Skill](docs/workbench-cli.md)。
 
 ## 三分钟了解
 
@@ -113,6 +113,7 @@ python mcp_server.py --db data/demo.sqlite3
 - [持续成长目标](docs/growth-goals.md)
 - [可靠性设计与测试证据](docs/reliability.md)
 - [Linux 部署与维护](docs/deployment.md)
+- [Workbench CLI 安装、OAuth 认证和自动化发布](docs/workbench-cli.md)
 - [演示视频脚本](docs/demo-script.md)
 - [公开发布检查与项目边界](docs/publication.md)
 
