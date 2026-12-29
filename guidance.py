@@ -25,6 +25,10 @@ def catalog():
                                for k in ('domain', 'description', 'summary'))
                     or not isinstance(meta['dependencies'], list)
                     or not all(isinstance(v, str) for v in meta['dependencies'])
+                    or not isinstance(meta.get('related_domains', []), list)
+                    or len(meta.get('related_domains', [])) > 12
+                    or not all(isinstance(d, str) and re.fullmatch('[a-z_-]{1,48}', d)
+                               for d in meta.get('related_domains', []))
                     or not body.strip()):
                 raise ValueError
             modules[path.stem] = dict(meta, body=body.strip(),

@@ -5,7 +5,8 @@
   "level": "L3",
   "summary": "持续成长目标",
   "description": "持续成长目标时加载",
-  "version": 1,
+  "version": 2,
+  "related_domains": ["behavior"],
   "dependencies": [
     "maslow",
     "fogg"

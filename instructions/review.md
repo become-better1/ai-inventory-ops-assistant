@@ -5,7 +5,8 @@
   "level": "L3",
   "summary": "评估目标效果",
   "description": "评估目标效果时加载",
-  "version": 1,
+  "version": 2,
+  "related_domains": ["behavior"],
   "dependencies": [
     "growth",
     "reflection"

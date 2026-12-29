@@ -1,19 +1,21 @@
 """Local stdio MCP adapter. Database path is configured by the host, never by a tool."""
 import argparse
+import life_entry
 from collections import OrderedDict
-from contextlib import closing
 import inspect
 import logging
+import os
 from pathlib import Path
 import secrets
 import sqlite3
 from threading import Lock
 from time import monotonic
 from typing import Annotated, Literal
-from mcp.server import MCPServer
+from entry_audit import AuditedServer
+from entry_labels import LABELS
 from mcp.types import ToolAnnotations
 from pydantic import ConfigDict, Field, JsonValue, create_model
-from database import DEFAULT_DB, connect
+from database import DEFAULT_DB
 from service import Assistant, PossibleDuplicate
 from orders import PossibleOrderDuplicate, OrderConflict
 from file_lock import file_lock, lock_path
@@ -81,6 +83,22 @@ import adaptive
 import guidance
 
 DESCRIPTIONS.update(adaptive.DESCRIPTIONS)
+DESCRIPTIONS.update(life_entry.DESCRIPTIONS)
+BASE_DESCRIPTIONS = dict(DESCRIPTIONS)
+
+
+def _resolve_descriptions():
+    if os.environ.get('ASSISTANT_ENTRY_PROFILE', '').strip().lower() == 'baseline':
+        return dict(BASE_DESCRIPTIONS)
+    if LABELS.keys() != BASE_DESCRIPTIONS.keys():
+        raise ValueError("Tool labels must cover every registered tool")
+    return {
+        name: (f'[{category}] {hint}{BASE_DESCRIPTIONS[name][0]}', BASE_DESCRIPTIONS[name][1])
+        for name, (category, hint) in LABELS.items()
+    }
+
+
+DESCRIPTIONS = _resolve_descriptions()
 try:
     INSTRUCTIONS = guidance.resolve(['core'])['modules'][0]['body']
 except ValueError:
@@ -113,8 +131,12 @@ class ToolAdapter:
         self.api=Assistant(path)
         self.previews=PreviewStore()
         self.pager=QueryPager()
+        self.entry=life_entry.Entry(self.api.path)
         self.models={}
         for name in DESCRIPTIONS:
+            if name in life_entry.MODELS:
+                self.models[name] = life_entry.MODELS[name]
+                continue
             if name in adaptive.MODELS:
                 self.models[name] = adaptive.MODELS[name]
                 continue
@@ -176,6 +198,18 @@ class ToolAdapter:
 
     def invoke(self,name,request):
         try:
+            grant = life_entry.BINDING.get()
+            if grant is not None and name in ('get_personal_context','save_memory','record_reflection'):
+                domains = (set(request.domains) if name == 'get_personal_context' else
+                           {'memory' if name == 'save_memory' else 'reflection'})
+                if name == 'record_reflection' and request.intervention and request.intervention.kind in ('practice','review'):
+                    domains.update(('growth','practice','review'))
+                sensitive = getattr(request,'sensitive_confirmed',False) or getattr(request,'sensitive',False)
+                if not domains <= grant.domains or (sensitive and not grant.sensitive):
+                    raise ValueError('Missing host authorization')
+            if name in life_entry.MODELS:
+                handle = self.entry.query if name == 'get_life_guidance' else self.entry.explain
+                return dict(ok=True, data=handle(request, grant if grant and grant.session else None))
             params=request.model_dump(exclude_unset=name in BEHAVIOR_MODELS)
             if name in PREVIEWS.values():
                 token=params.pop('preview_id')
@@ -232,10 +266,23 @@ class ToolAdapter:
             return dict(ok=False,error=dict(code='INTERNAL_ERROR',
                 message='操作未能完成，请检查服务日志；不要假定已修改。'))
 
-def create_server(path=DEFAULT_DB):
+def create_server(path=DEFAULT_DB, *, grant_provider=None):
     adapter=ToolAdapter(path)
-    server=MCPServer('AI Personal Life Assistant',instructions=INSTRUCTIONS)
-    for name,(description,readonly) in DESCRIPTIONS.items():
+    descriptions=_resolve_descriptions()
+    enabled = os.getenv('LIFE_ENTRY','1') != '0'
+    if not enabled:
+        for key in life_entry.MODELS:
+            descriptions.pop(key)
+    server=AuditedServer(
+        'AI Personal Life Assistant',
+        instructions=INSTRUCTIONS + (' 复杂分析先用 get_life_guidance。无绑定时用已授权专业工具核实。拒绝提醒优先。' if enabled else ''),
+        audit_path=Path(str(path)+'.audit.sqlite3'),
+        tool_names=set(descriptions),
+    )
+    adapter.entry.store = server._audit_store
+    server.life_entry = adapter.entry
+    server.grant_provider = grant_provider
+    for name,(description,readonly) in descriptions.items():
         def register(tool_name,model,description,readonly):
             def handler(request):
                 return adapter.invoke(tool_name,request)

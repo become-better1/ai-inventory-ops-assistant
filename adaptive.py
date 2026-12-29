@@ -6,6 +6,8 @@ from typing import Literal
 from pydantic import Field
 
 import guidance
+from life_associations import Association, evidence_state
+from life_intervention import Gap, Intervention, check_prompt, merge_gap
 from database import connect, now
 from growth_protocol import Strict, Text, Version, Day
 from transactions import dump
@@ -51,6 +53,7 @@ class Write(Strict):
 
 
 class Memory(Write):
+    association: Association | None = None
     memory_id: Text | None = None
     version: Version | None = None
     kind: Literal['fact', 'preference', 'value', 'context', 'need', 'strength',
@@ -65,6 +68,9 @@ class Memory(Write):
 
 
 class Reflection(Write):
+    gap: Gap | None = None
+    intervention: Intervention | None = None
+    today: Day | None = None
     topic: Text
     signal: Literal['negative', 'ineffective', 'conflict', 'low_effect', 'periodic',
                     'missing_data', 'missing_capability', 'decline', 'resume', 'improved']
@@ -82,7 +88,7 @@ DESCRIPTIONS = {
     'get_guidance': ('按依赖加载指导。known 只传当前上下文已有的完整正文哈希，分页读到 has_more=false。', True),
     'get_personal_context': ('按目的读取获准领域。授权来自用户，禁止自行扩大。敏感内容另需确认。topic 查同主题反馈。', True),
     'save_memory': ('保存授权的长期摘要或按 ID/version 全量修正。假设待验证，个人指令和敏感内容需明确确认。', False),
-    'record_reflection': ('保存已授权的非敏感反馈摘要。拒绝或恢复提醒须明确确认。草案不执行。', False),
+    'record_reflection': ('保存已授权的非敏感反馈摘要。主动提醒用 periodic 与 intervention 先登记去重，只有首次成功才提示。缺口草案需 gap、证据和确认。拒绝或恢复提醒须明确确认。草案不执行。', False),
 }
 
 # Fixed projections avoid disclosing unrelated free text or full business payloads.
@@ -99,7 +105,7 @@ SOURCES = {
 }
 
 
-def context_rows(c, req):
+def context_rows(c, req, *, refs=(), entry=False):
     queries, args = [], []
     for domain in dict.fromkeys(req.domains):
         if (req.tag or req.status) and domain != 'memory':
@@ -107,10 +113,28 @@ def context_rows(c, req):
         if req.topic and domain != 'reflection':
             continue
         table, category, columns, condition = SOURCES[domain]
+        if entry and domain == 'practice':
+            columns += ',payload'
         fields = ','.join(f"'{col}',{col}" for col in columns.split(','))
         sql = (f"SELECT '{domain}' domain,'{category}' category,id,version,created_at,updated_at,"
                f"json_object({fields}) AS details FROM {table} WHERE is_void=0 AND {condition}")
+        if refs:
+            ids = [r.split(':',1)[1] for r in refs if r.startswith(domain+':')]
+            if not ids:
+                continue
+            sql += " AND id IN (" + ",".join("?" for _ in ids) + ")"
+            args.extend(ids)
+        if entry and domain == 'behavior':
+            sql += """ AND (flow_id IS NULL OR flow_id IN
+                       (SELECT id FROM routine_flows WHERE is_void=0 AND is_active=1))
+                       AND (stage_id IS NULL OR stage_id IN
+                       (SELECT id FROM routine_stages WHERE is_void=0 AND is_active=1))"""
         if domain == 'memory':
+            if os.getenv('LIFE_ASSOCIATIONS','1') == '0':
+                sql += " AND json_type(payload,'$.association') IS NULL"
+            elif entry or not req.status:
+                sql += """ AND coalesce(json_extract(payload,'$.association.attitude'),'')!='denied'
+                           AND coalesce(json_extract(payload,'$.association.expired'),0)=0"""
             if not req.sensitive_confirmed:
                 sql += ' AND sensitive=0'
             if req.status:
@@ -139,7 +163,11 @@ def context_rows(c, req):
         details = json.loads(item.pop('details'))
         if 'payload' in details:
             details.update(json.loads(details.pop('payload')))
+        if entry and item['domain'] == 'practice':
+            details = {k:details[k] for k in ('goal_id','day','level','effect','disputed') if k in details}
         if item['domain'] == 'memory':
+            if 'association' in details:
+                details['evidence_state'] = evidence_state(Association(**details['association']))
             item['category'] = details['kind'] if details['status'] == 'confirmed' else details['status']
         rows.append(dict(item, details=details))
     return rows
@@ -181,6 +209,10 @@ class AdaptiveOperations:
         def save(w):
             key = req.memory_id
             payload = req.model_dump(include={'content','source','scope','tags','evidence','related_ids'})
+            if req.association:
+                if req.association.attitude != 'neutral' and not req.confirmed:
+                    raise ValueError('Confirm user attitude')
+                payload['association'] = req.association.model_dump()
             payload['verified_at'] = now() if req.status == 'confirmed' else None
             values = dict(kind=req.kind, status=req.status, sensitive=int(req.sensitive), payload=dump(payload))
             if key:
@@ -191,17 +223,28 @@ class AdaptiveOperations:
                     raise ValueError('Cannot downgrade sensitivity')
                 if not req.confirmed:
                     raise ValueError('Confirm correction')
+                if 'association' in json.loads(old['payload']) and not req.association:
+                    raise ValueError('Include association when correcting this record')
                 w.update('memories', key, values)
             else:
                 key = w.insert('memories', values)
             return dict(memory_id=key, version=w.get('memories', key)['version'], status=req.status)
-        return self._write(req.request_key, 'save_memory', req.model_dump(), save)
+        return self._write(req.request_key, 'save_memory', req.model_dump(exclude={'association'} if req.association is None else set()), save)
 
     def record_reflection(self, **kwargs):
         req = Reflection(**kwargs)
         topic = req.topic.strip()
         if not req.authorized or (req.signal in ('decline','resume') and not req.confirmed):
             raise ValueError('Authorization or reminder confirmation missing')
+
+        if req.gap and req.gap.proposal_authorized and not req.confirmed:
+            raise ValueError('Confirm proposal authorization')
+        if req.gap and (req.signal not in ('missing_data','missing_capability')
+                        or req.gap.topic.strip() != topic or req.intervention):
+            raise ValueError('Gap needs matching topic and signal')
+        if req.intervention and (req.signal != 'periodic' or req.intervention.mode != 'proactive'
+                                 or req.intervention.topic.strip() != topic):
+            raise ValueError('Use periodic for a matching proactive reminder')
 
         def save(w):
             prior = w.c.execute("""SELECT signal FROM reflections WHERE topic=? AND is_void=0
@@ -229,8 +272,22 @@ class AdaptiveOperations:
                 level = 'P2'
             data = req.model_dump(include={'expected','observed','hypothesis','suggestion','target','evidence'})
             data.update(level=level, muted=bool(muted))
-            if level == 'P3':
+            if req.intervention:
+                decision = check_prompt(w.c, req.intervention, req.today)
+                if decision != 'P2':
+                    raise ValueError('Reminder unavailable or already handled')
+                data.update(intervention_level=decision, event_key=req.intervention.event_key.strip(),
+                            kind=req.intervention.kind.strip())
+            key = None
+            if req.gap:
+                key = merge_gap(w, req, data, muted)
+            elif level == 'P3':
                 data['draft'] = dict(why=req.observed, change=req.suggestion, acceptance=req.expected)
-            key = w.insert('reflections', dict(topic=topic, signal=req.signal, payload=dump(data)))
-            return dict(reflection_id=key, level=level, muted=bool(muted), draft=data.get('draft'))
-        return self._write(req.request_key, 'record_reflection', req.model_dump(), save)
+            key = key or w.insert('reflections', dict(topic=topic, signal=req.signal, payload=dump(data)))
+            result = dict(reflection_id=key, level=level, muted=bool(muted), draft=data.get('draft'))
+            if req.gap and (muted or not req.gap.proposal_authorized or os.getenv('LIFE_PROACTIVE','1')=='0'):
+                result['draft'] = None
+            if req.intervention:
+                result['intervention_level'] = decision
+            return result
+        return self._write(req.request_key, 'record_reflection', req.model_dump(exclude={k for k in ('gap','intervention','today') if getattr(req,k) is None}), save)

@@ -5,7 +5,8 @@
   "level": "L2",
   "summary": "阶段提醒与行为计划",
   "description": "阶段提醒与行为计划时加载",
-  "version": 1,
+  "version": 2,
+  "related_domains": ["growth"],
   "dependencies": []
 }
 ---

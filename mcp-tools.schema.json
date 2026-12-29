@@ -1,11 +1,11 @@
 {
-  "design_version": "2.0",
+  "design_version": "2.1",
   "sdk": "mcp==2.3.0",
   "transport": "stdio",
   "tools": [
     {
       "name": "inventory",
-      "description": "查询已记录的当前库存，可按房间或未归类查询。空结果不表示用户没有该物品。",
+      "description": "[专业查询] 用户问“家里还有没有某物”“东西放哪了”、买前盘点现有物品，或改物品前核对分组时调用。查询已记录的当前库存，可按房间或未归类查询。空结果不表示用户没有该物品。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -63,7 +63,7 @@
     },
     {
       "name": "spending",
-      "description": "按币种汇总已记录消费。complete=false 或 net_minor=null 时必须说明金额信息不完整。",
+      "description": "[专业查询] 用户问“最近花了多少钱”“本月开销怎么样”或想结合支出评估预算时调用。按币种汇总已记录消费。complete=false 或 net_minor=null 时必须说明金额信息不完整。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -102,7 +102,7 @@
     },
     {
       "name": "rooms",
-      "description": "查看活动房间和当前版本。",
+      "description": "[专业查询] 用户问“建了哪些收纳区域/房间”，或移动物品、改名、删房间前核对目标房间时调用。查看活动房间和当前版本。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -141,7 +141,7 @@
     },
     {
       "name": "rules",
-      "description": "查看用户保存的消费准则；active_only=true 用于购买建议。准则只供参考，不强制购买。",
+      "description": "[专业查询] 用户问“我定过哪些买东西的原则”、纠结下单要对照个人标准，或调整旧准则前查阅时调用。查看用户保存的消费准则；active_only=true 用于购买建议。准则只供参考，不强制购买。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -186,7 +186,7 @@
     },
     {
       "name": "return_events",
-      "description": "查询有效退货记录和版本，用于更正金额；不查询或追问到账。",
+      "description": "[专业查询] 用户问“最近退过哪些货”“上次退货记了多少”，或反馈退货金额有误需先定位记录时调用。查询有效退货记录和版本，用于更正金额；不查询或追问到账。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -239,7 +239,7 @@
     },
     {
       "name": "purchase_records",
-      "description": "查询已记录购买历史、购买ID、金额和当前版本，供补充或更正原购买金额。不要把当前库存数量当作购买数量。",
+      "description": "[专业查询] 用户问“什么时候买过某物”“当初花了多少”，或补价、改账前需定位具体那笔消费明细时调用。查询已记录购买历史、购买ID、金额和当前版本，供补充或更正原购买金额。不要把当前库存数量当作购买数量。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -292,7 +292,7 @@
     },
     {
       "name": "correct_purchase_amount",
-      "description": "补充或更正原购买总金额，先查询购买ID和当前版本。金额以最小货币单位计，例如23元人民币为2300；不重新录入、不增加库存、不修改购买数量。",
+      "description": "[简单操作] 用户说“刚才买的那个其实花了XX元”或“之前那笔账价格记错了，改一下”时调用。补充或更正原购买总金额，先查询购买ID和当前版本。金额以最小货币单位计，例如23元人民币为2300；不重新录入、不增加库存、不修改购买数量。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -384,7 +384,7 @@
     },
     {
       "name": "record_purchase",
-      "description": "仅记录用户明确已购买/下单/付款事实，想买或准备买不得调用。订单截图明确时可直接记录；保留订单身份用于去重。history_only=true 不增加库存。金额使用最小货币单位，可省略。用户未主动提供金额时保留未知，直接回复“已记录：物品×数量”，不追问价格、不提示待补充、不主动邀请补录；只有当前预算或成本判断确实需要金额时才询问。",
+      "description": "[简单操作] 用户说“刚买了两箱牛奶”“已经下单付完款了”或发来已购订单要记账入库时调用。仅记录用户明确已购买/下单/付款事实，想买或准备买不得调用。订单截图明确时可直接记录；保留订单身份用于去重。history_only=true 不增加库存。金额使用最小货币单位，可省略。用户未主动提供金额时保留未知，直接回复“已记录：物品×数量”，不追问价格、不提示待补充、不主动邀请补录；只有当前预算或成本判断确实需要金额时才询问。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -560,7 +560,7 @@
     },
     {
       "name": "record_owned",
-      "description": "记录明确拥有的已有物品，不产生购买历史。总数修正不得当作新增。confirmed_distinct 仅在用户已明确是额外物品时使用。普通照片先展示清单并一次确认。",
+      "description": "[简单操作] 用户说“家里本来就有三支护手霜”“朋友送了个杯子，帮我登记进库存”等非新购补录时调用。记录明确拥有的已有物品，不产生购买历史。总数修正不得当作新增。confirmed_distinct 仅在用户已明确是额外物品时使用。普通照片先展示清单并一次确认。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -711,7 +711,7 @@
     },
     {
       "name": "update_item",
-      "description": "修改明确的单组物品属性，changes 仅允许 usage_status、condition_status、feedback、location_detail。先查询版本，明确单组修改无需重复确认。",
+      "description": "[简单操作] 用户说“这件正在使用”“有点坏了”“挺好用的”或补充具体摆放位置时调用。修改明确的单组物品属性，changes 仅允许 usage_status、condition_status、feedback、location_detail。先查询版本，明确单组修改无需重复确认。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -780,7 +780,7 @@
     },
     {
       "name": "return_item",
-      "description": "仅记录已经退货：同步退出库存并抵扣消费金额，不询问到账。准备/申请退货不得调用。infer_amount=true 仅用于同价金额可明确分摊，其他情况提供金额或留空。",
+      "description": "[简单操作] 用户说“那件衣服我已经退掉了”“买错的东西寄回退完了”要登记已完成退货时调用。仅记录已经退货：同步退出库存并抵扣消费金额，不询问到账。准备/申请退货不得调用。infer_amount=true 仅用于同价金额可明确分摊，其他情况提供金额或留空。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -864,7 +864,7 @@
     },
     {
       "name": "correct_return_amount",
-      "description": "更正原退货事件金额，不新增抵扣、不改变库存。先查询退货事件版本。",
+      "description": "[简单操作] 用户说“上次那笔退货金额记错了”或补报此前未填的实际退款数字时调用。更正原退货事件金额，不新增抵扣、不改变库存。先查询退货事件版本。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -949,7 +949,7 @@
     },
     {
       "name": "undo",
-      "description": "撤销用户明确指定的成功业务操作。必须使用对应 operation_id，不猜测跨聊天的最近操作；不撤销已撤销操作。",
+      "description": "[重要修改] 用户说“刚才那步操作撤回吧”“把刚刚改错/记错的那条还原”时调用。撤销用户明确指定的成功业务操作。必须使用对应 operation_id，不猜测跨聊天的最近操作；不撤销已撤销操作。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -1003,7 +1003,7 @@
     },
     {
       "name": "create_room",
-      "description": "用户要求时新增房间。",
+      "description": "[简单操作] 用户说“帮我加个书房/阳台/工位”等建立新收纳区域时调用。用户要求时新增房间。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -1069,7 +1069,7 @@
     },
     {
       "name": "rename_room",
-      "description": "重命名指定房间，需当前版本。",
+      "description": "[简单操作] 用户说“把‘次卧’改叫‘储物间’”等更换已有收纳区域叫法时调用。重命名指定房间，需当前版本。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -1142,7 +1142,7 @@
     },
     {
       "name": "move_item",
-      "description": "明确移动一个库存分组，整个分组一起移动。room_id=null 表示未归类；不把数量大于一的分组误当成单件。",
+      "description": "[简单操作] 用户说“把这盒电池挪到客厅”“这组物品移出卧室”等单组物品换房间时调用。明确移动一个库存分组，整个分组一起移动。room_id=null 表示未归类；不把数量大于一的分组误当成单件。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -1227,7 +1227,7 @@
     },
     {
       "name": "preview_move",
-      "description": "只读预览批量移动，向用户展示房间、物品、数量、单位和范围，等待确认后使用预览编号执行。",
+      "description": "[专业查询] 用户说“把这些东西一起挪到某房间”“把这批物品全移过去”时，先调用生成核对清单。只读预览批量移动，向用户展示房间、物品、数量、单位和范围，等待确认后使用预览编号执行。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -1303,7 +1303,7 @@
     },
     {
       "name": "preview_delete_room",
-      "description": "只读预览删除房间的影响范围，需用户确认后执行；删除不删除物品和购买历史。",
+      "description": "[专业查询] 用户说“把旧卧室/这个区域删掉吧”时，先调用查看该房间内将被移出的物品清单。只读预览删除房间的影响范围，需用户确认后执行；删除不删除物品和购买历史。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -1358,7 +1358,7 @@
     },
     {
       "name": "preview_quantity_correction",
-      "description": "只读预览最终库存总数修正，target_total 是最终总数。范围仅为规范化精确名称和单位，不能冒充跨型号类别统计。needs_allocation=true 时先明确减少哪组再重新预览。",
+      "description": "[专业查询] 用户说“刚盘点完，抽纸现在总共只剩3包”“把某物数量对平”时先调用以核对扣增明细。只读预览最终库存总数修正，target_total 是最终总数。范围仅为规范化精确名称和单位，不能冒充跨型号类别统计。needs_allocation=true 时先明确减少哪组再重新预览。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -1434,7 +1434,7 @@
     },
     {
       "name": "move_items",
-      "description": "用户确认原预览范围后，用 preview_id 执行批量移动，confirmed=true；不可伪造确认或替换计划。",
+      "description": "[重要修改] 用户看过批量移动清单并明确同意“就按这个移”后，正式执行多组物品迁移时调用。用户确认原预览范围后，用 preview_id 执行批量移动，confirmed=true；不可伪造确认或替换计划。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -1493,7 +1493,7 @@
     },
     {
       "name": "delete_room",
-      "description": "用户确认原预览后删除房间，相关位置归未分类，可撤销；传 preview_id 和 confirmed=true。",
+      "description": "[重要修改] 用户看过删房影响清单并明确答复“确认删除”后，正式移除该房间时调用。用户确认原预览后删除房间，相关位置归未分类，可撤销；传 preview_id 和 confirmed=true。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -1552,7 +1552,7 @@
     },
     {
       "name": "correct_quantity",
-      "description": "按 preview_id 修正总数；仅 requires_confirmation=true 的多组减少必须先获用户确认。单组明确修正无需额外确认。",
+      "description": "[重要修改] 完成数量核对预览且满足确认条件后，正式将库存数目更新为盘点结果时调用。按 preview_id 修正总数；仅 requires_confirmation=true 的多组减少必须先获用户确认。单组明确修正无需额外确认。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -1611,7 +1611,7 @@
     },
     {
       "name": "create_rule",
-      "description": "仅用户明确要求创建长期消费准则时调用；不主动替用户制定。保留 content 原文，scope/interpretation 只是辅助解释。",
+      "description": "[重要修改] 用户说“帮我记一条买东西的规矩，超过300先冷静三天”等主动定下长期原则时调用。仅用户明确要求创建长期消费准则时调用；不主动替用户制定。保留 content 原文，scope/interpretation 只是辅助解释。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -1693,7 +1693,7 @@
     },
     {
       "name": "update_rule",
-      "description": "修改指定消费准则，changes 仅允许 content、scope、interpretation、is_active。临时购买例外不修改长期准则。",
+      "description": "[重要修改] 用户说“把那条冷静期规矩改成500元”“先停用这条消费原则”等调整旧原则时调用。修改指定消费准则，changes 仅允许 content、scope、interpretation、is_active。临时购买例外不修改长期准则。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -1762,7 +1762,7 @@
     },
     {
       "name": "delete_rule",
-      "description": "用户明确要求时删除消费准则，可撤销。",
+      "description": "[重要修改] 用户明确说“这条消费规矩作废/删掉吧”不再保留时调用。用户明确要求时删除消费准则，可撤销。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -1822,7 +1822,7 @@
     },
     {
       "name": "routine_flows",
-      "description": "查询日常流程和适用日。阶段优先于参考时间；有下一页须继续查询，不能按时间推断完成。",
+      "description": "[专业查询] 用户问“我有哪些早晚/日常流程”、核实旧记忆里提到的流程现状，或改流程前查清单时调用。查询日常流程和适用日。阶段优先于参考时间；有下一页须继续查询，不能按时间推断完成。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -1886,7 +1886,7 @@
     },
     {
       "name": "routine_stages",
-      "description": "查询指定流程的有序阶段和版本；只读，不自动推进当前阶段或标记完成。",
+      "description": "[专业查询] 用户问“睡前/晨间流程具体分哪几步”，或调整阶段顺序、增删步骤前查明细时调用。查询指定流程的有序阶段和版本；只读，不自动推进当前阶段或标记完成。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -1939,7 +1939,7 @@
     },
     {
       "name": "behavior_rules",
-      "description": "仅用于查看或维护准则及查ID/version。当前该做什么、想看手机等提醒必须使用behavior_candidates；未明确阶段先简短询问，不可据管理清单直接选睡前方案。query仅作关键词检索。",
+      "description": "[专业查询] 用户盘点“我定过哪些行为规矩”、按词检索旧规则，或准备修改/删除前定位条目时调用。仅用于查看或维护准则及查ID/version。当前该做什么、想看手机等提醒必须使用behavior_candidates；未明确阶段先简短询问，不可据管理清单直接选睡前方案。query仅作关键词检索。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -2056,7 +2056,7 @@
     },
     {
       "name": "behavior_candidates",
-      "description": "用户问现在该做什么或想做某行为时必须优先使用此提醒工具。requires_stage_confirmation=true时只问next_question并等待，不能先给方案。unknown须补问或理解原文，分页未完继续查询；没有方案不编造。",
+      "description": "[入口] 用户说“我现在该干嘛”“好想刷手机/摸鱼”“刚下班/准备睡了怎么安排”等当下行为抉择时优先核实现行流程，旧记忆不足为据。用户问现在该做什么或想做某行为时必须优先使用此提醒工具。requires_stage_confirmation=true时只问next_question并等待，不能先给方案。unknown须补问或理解原文，分页未完继续查询；没有方案不编造。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -2201,7 +2201,7 @@
     },
     {
       "name": "create_behavior_rule",
-      "description": "仅用户明确制定长期行为准则时新增；保留原文。当天例外不写入，新增前核对疑似重复，重试沿用原键。",
+      "description": "[重要修改] 用户说“以后晚上十点后手机放客厅，帮我记成规矩”等主动新增单条习惯规则时调用。仅用户明确制定长期行为准则时新增；保留原文。当天例外不写入，新增前核对疑似重复，重试沿用原键。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -2472,7 +2472,7 @@
     },
     {
       "name": "update_behavior_rule",
-      "description": "修改指定行为准则，先查询ID和版本。省略字段保留，null仅清空可空字段；conditions={}清空条件。is_active用于暂停或恢复；今天例外不改长期规则。",
+      "description": "[重要修改] 用户说“把睡前不看手机改成十一点开始”“先停掉那条早起规则”等调整既有规则时调用，今天跳过不改长期准则。修改指定行为准则，先查询ID和版本。省略字段保留，null仅清空可空字段；conditions={}清空条件。is_active用于暂停或恢复；今天例外不改长期规则。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -2742,7 +2742,7 @@
     },
     {
       "name": "delete_behavior_rule",
-      "description": "用户明确要求时删除指定行为准则，先查询版本；逻辑删除，可用返回的operation_id撤销。",
+      "description": "[重要修改] 用户明确说“那条午休规矩用不上了，删掉吧”时调用。用户明确要求时删除指定行为准则，先查询版本；逻辑删除，可用返回的operation_id撤销。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -2803,7 +2803,7 @@
     },
     {
       "name": "create_routine_flow",
-      "description": "创建用户明确制定的单个长期流程及有序阶段，返回阶段ID；不把阶段创建或建议当作执行完成。多项笔记批量导入使用preview_behavior_plan和apply_behavior_plan。",
+      "description": "[重要修改] 用户说“帮我建一套起床、喝水、拉伸的晨间流程”等新建单个日常步骤清单时调用。创建用户明确制定的单个长期流程及有序阶段，返回阶段ID；不把阶段创建或建议当作执行完成。多项笔记批量导入使用preview_behavior_plan和apply_behavior_plan。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -2961,7 +2961,7 @@
     },
     {
       "name": "update_routine_flow",
-      "description": "按当前版本修改流程名称、原文、适用日或启停。停用流程不覆盖其中单条准则的启停状态。",
+      "description": "[重要修改] 用户说“把晨间流程改成只在工作日生效”“先停掉周末这套流程”等仅调流程整体设置时调用。按当前版本修改流程名称、原文、适用日或启停。停用流程不覆盖其中单条准则的启停状态。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -3074,7 +3074,7 @@
     },
     {
       "name": "preview_behavior_plan",
-      "description": "只读预览阶段编辑、插入、重排、删除及笔记批量导入；按client_ref引用同批新对象，展示原文、前后变化、级联影响和确认要求。不写正式数据，预览不等于已保存。",
+      "description": "[专业查询] 用户发来习惯笔记要整理入库，或提出对流程步骤增删、插队、调序时，先调用生成核对方案。只读预览阶段编辑、插入、重排、删除及笔记批量导入；按client_ref引用同批新对象，展示原文、前后变化、级联影响和确认要求。不写正式数据，预览不等于已保存。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -4019,7 +4019,7 @@
     },
     {
       "name": "apply_behavior_plan",
-      "description": "仅执行服务端预览ID，不接受替换动作；requires_confirmation=true时须落实用户对原范围的授权才传confirmed=true。整批原子写入，失败不部分保存；重试沿用原键，撤销使用返回的operation_id。",
+      "description": "[重要修改] 用户确认过行为计划或笔记导入的预览方案并同意“按这个存下来”后正式落库时调用。仅执行服务端预览ID，不接受替换动作；requires_confirmation=true时须落实用户对原范围的授权才传confirmed=true。整批原子写入，失败不部分保存；重试沿用原键，撤销使用返回的operation_id。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -4080,7 +4080,7 @@
     },
     {
       "name": "get_growth_goal",
-      "description": "读取当前或历史成长目标、有效方案、今日记录及提示资格。today 用用户本地日期。",
+      "description": "[入口] 用户聊“我当前在坚持什么目标”“今天要不要练”“想换个成长方向”或判断练习提醒前先调用。读取当前或历史成长目标、有效方案、今日记录及提示资格。today 用用户本地日期。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -4148,7 +4148,7 @@
     },
     {
       "name": "change_growth_goal",
-      "description": "启用、修订、暂停、恢复、结束、切换或恢复旧方向。新方向首次启用需确认；已有目标传当前版本。",
+      "description": "[重要修改] 用户说“我想开始练早睡”“这个月先停一下英语目标”“把当前计划调轻点”时调用。启用、修订、暂停、恢复、结束、切换或恢复旧方向。新方向首次启用需确认；已有目标传当前版本。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -4505,7 +4505,7 @@
     },
     {
       "name": "record_growth_practice",
-      "description": "保存授权的实践摘要。day 为行为锚点日期，补充或更正传 day_version。冲突保留来源。",
+      "description": "[简单操作] 用户反馈今天或某天的成长练习完成情况、体感效果并同意记录或补改当日记录时调用。保存授权的实践摘要。day 为行为锚点日期，补充或更正传 day_version。冲突保留来源。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -4802,7 +4802,7 @@
     },
     {
       "name": "record_growth_prompt",
-      "description": "仅记录实际询问、跳过、拒绝或重新允许提示。阶段未确认时不提醒练习。",
+      "description": "[简单操作] 刚向用户发出练习提醒，或用户明确表态“今天先不了”“别再提醒/可以继续提醒”时登记该状态。仅记录实际询问、跳过、拒绝或重新允许提示。阶段未确认时不提醒练习。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -4902,7 +4902,7 @@
     },
     {
       "name": "get_growth_review",
-      "description": "随时查询指定区间的证据、分版本统计与历史报告。按机会统计，资料不足不判失败。",
+      "description": "[专业查询] 用户说“帮我复盘这周/上个月的坚持情况”“看看换方案后有没有变好”时先调用。随时查询指定区间的证据、分版本统计与历史报告。按机会统计，资料不足不判失败。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -4970,7 +4970,7 @@
     },
     {
       "name": "save_growth_review",
-      "description": "使用最新 basis 保存或纠正复盘，区分行动、效果、整体变化、假设和决定。不改变目标。",
+      "description": "[重要修改] 聊完阶段回顾后，用户明确同意“把这次复盘结论存下来”或要求修订已存复盘时调用。使用最新 basis 保存或纠正复盘，区分行动、效果、整体变化、假设和决定。不改变目标。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -5159,7 +5159,7 @@
     },
     {
       "name": "list_guidance",
-      "description": "按领域发现指导模块与版本，invalid 表示不可用。",
+      "description": "[专业查询] 用户话题超出常见已知模块名，或需确认某领域有哪些可用指导模块时调用。按领域发现指导模块与版本，invalid 表示不可用。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -5227,7 +5227,7 @@
     },
     {
       "name": "get_guidance",
-      "description": "按依赖加载指导。known 只传当前上下文已有的完整正文哈希，分页读到 has_more=false。",
+      "description": "[入口] 给建议或做个人分析前先按场景加载对应模块：冲动消费/想买纠结加载 impulse、purchase；问“现在该做什么”、作息拖延等行为场景加载 behavior（涉及旧记忆中的流程或习惯须再查当前有效流程核实）；个人分析、阶段复盘与成长规划加载 review、growth；沉淀长期记忆或处理反馈提醒加载 memory、reflection。按依赖加载指导。known 只传当前上下文已有的完整正文哈希，分页读到 has_more=false。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -5315,7 +5315,7 @@
     },
     {
       "name": "get_personal_context",
-      "description": "按目的读取获准领域。授权来自用户，禁止自行扩大。敏感内容另需确认。topic 查同主题反馈。",
+      "description": "[入口] 用户说“结合我以往情况分析”“我之前对这事怎么看”等需参考个人背景、偏好与过往经历时调用。按目的读取获准领域。授权来自用户，禁止自行扩大。敏感内容另需确认。topic 查同主题反馈。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -5498,10 +5498,68 @@
     },
     {
       "name": "save_memory",
-      "description": "保存授权的长期摘要或按 ID/version 全量修正。假设待验证，个人指令和敏感内容需明确确认。",
+      "description": "[重要修改] 用户说“记住我偏好安静的学习环境”或要求更正已存个人长期画像时调用。保存授权的长期摘要或按 ID/version 全量修正。假设待验证，个人指令和敏感内容需明确确认。",
       "inputSchema": {
         "type": "object",
         "$defs": {
+          "Association": {
+            "additionalProperties": false,
+            "properties": {
+              "left": {
+                "maxLength": 160,
+                "title": "Left",
+                "type": "string"
+              },
+              "right": {
+                "maxLength": 160,
+                "title": "Right",
+                "type": "string"
+              },
+              "situation": {
+                "default": "",
+                "maxLength": 360,
+                "title": "Situation",
+                "type": "string"
+              },
+              "supports": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 16,
+                "title": "Supports",
+                "type": "array"
+              },
+              "counterexamples": {
+                "items": {
+                  "type": "string"
+                },
+                "maxItems": 16,
+                "title": "Counterexamples",
+                "type": "array"
+              },
+              "attitude": {
+                "default": "neutral",
+                "enum": [
+                  "neutral",
+                  "accepted",
+                  "denied"
+                ],
+                "title": "Attitude",
+                "type": "string"
+              },
+              "expired": {
+                "default": false,
+                "title": "Expired",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "left",
+              "right"
+            ],
+            "title": "Association",
+            "type": "object"
+          },
           "Memory": {
             "additionalProperties": false,
             "properties": {
@@ -5531,6 +5589,17 @@
                 "maxItems": 16,
                 "title": "Evidence",
                 "type": "array"
+              },
+              "association": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Association"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
               },
               "memory_id": {
                 "anyOf": [
@@ -5678,10 +5747,151 @@
     },
     {
       "name": "record_reflection",
-      "description": "保存已授权的非敏感反馈摘要。拒绝或恢复提醒须明确确认。草案不执行。",
+      "description": "[简单操作] 用户说“今天这样拆解很管用，记一下”或明确表达以后调整提醒方式并同意记录时调用。保存已授权的非敏感反馈摘要。主动提醒用 periodic 与 intervention 先登记去重，只有首次成功才提示。缺口草案需 gap、证据和确认。拒绝或恢复提醒须明确确认。草案不执行。",
       "inputSchema": {
         "type": "object",
         "$defs": {
+          "Gap": {
+            "additionalProperties": false,
+            "description": "Pure capability/data gap evaluation request (strict, no extra fields).",
+            "properties": {
+              "topic": {
+                "maxLength": 160,
+                "minLength": 1,
+                "title": "Topic",
+                "type": "string"
+              },
+              "missing_data": {
+                "maxLength": 160,
+                "minLength": 1,
+                "title": "Missing Data",
+                "type": "string"
+              },
+              "relevant_sources": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Relevant Sources",
+                "type": "array"
+              },
+              "used_sources": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Used Sources"
+              },
+              "blocks_judgment": {
+                "default": false,
+                "title": "Blocks Judgment",
+                "type": "boolean"
+              },
+              "occurrences": {
+                "default": 1,
+                "minimum": 1,
+                "title": "Occurrences",
+                "type": "integer"
+              },
+              "proposal_authorized": {
+                "default": false,
+                "title": "Proposal Authorized",
+                "type": "boolean"
+              },
+              "benefit": {
+                "default": "",
+                "maxLength": 360,
+                "title": "Benefit",
+                "type": "string"
+              },
+              "required_permission": {
+                "default": "",
+                "maxLength": 360,
+                "title": "Required Permission",
+                "type": "string"
+              },
+              "acceptance_criteria": {
+                "default": "",
+                "maxLength": 360,
+                "title": "Acceptance Criteria",
+                "type": "string"
+              }
+            },
+            "required": [
+              "topic",
+              "missing_data"
+            ],
+            "title": "Gap",
+            "type": "object"
+          },
+          "Intervention": {
+            "additionalProperties": false,
+            "description": "Pure intervention decision request (strict, no extra fields).",
+            "properties": {
+              "mode": {
+                "enum": [
+                  "listen",
+                  "explicit",
+                  "proactive",
+                  "analyze"
+                ],
+                "title": "Mode",
+                "type": "string"
+              },
+              "event_key": {
+                "maxLength": 160,
+                "minLength": 1,
+                "title": "Event Key",
+                "type": "string"
+              },
+              "kind": {
+                "maxLength": 160,
+                "minLength": 1,
+                "title": "Kind",
+                "type": "string"
+              },
+              "topic": {
+                "default": "general",
+                "minLength": 1,
+                "title": "Topic",
+                "type": "string"
+              },
+              "stage_confirmed": {
+                "default": false,
+                "title": "Stage Confirmed",
+                "type": "boolean"
+              },
+              "resistance": {
+                "default": false,
+                "title": "Resistance",
+                "type": "boolean"
+              },
+              "repeated_failure": {
+                "default": false,
+                "title": "Repeated Failure",
+                "type": "boolean"
+              },
+              "willing": {
+                "default": true,
+                "title": "Willing",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "mode",
+              "event_key",
+              "kind"
+            ],
+            "title": "Intervention",
+            "type": "object"
+          },
           "Reflection": {
             "additionalProperties": false,
             "properties": {
@@ -5711,6 +5921,41 @@
                 "maxItems": 16,
                 "title": "Evidence",
                 "type": "array"
+              },
+              "gap": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Gap"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "intervention": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Intervention"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "today": {
+                "anyOf": [
+                  {
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Today"
               },
               "topic": {
                 "maxLength": 2000,
@@ -5827,6 +6072,529 @@
       "annotations": {
         "readOnlyHint": false,
         "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_life_guidance",
+      "description": "[入口] 结合个人背景的分析优先；不代替简单操作。复杂个人问题、消费判断和复盘先按意图读取指导与获准事实。未核实需用已授权专业查询补充。只读，不用于普通问答或简单记账。",
+      "inputSchema": {
+        "type": "object",
+        "$defs": {
+          "Constraints": {
+            "additionalProperties": false,
+            "properties": {
+              "read_only": {
+                "const": true,
+                "default": true,
+                "title": "Read Only",
+                "type": "boolean"
+              },
+              "allow_cross_domain": {
+                "default": false,
+                "title": "Allow Cross Domain",
+                "type": "boolean"
+              },
+              "sensitive_confirmed": {
+                "default": false,
+                "title": "Sensitive Confirmed",
+                "type": "boolean"
+              },
+              "skip_today": {
+                "default": false,
+                "title": "Skip Today",
+                "type": "boolean"
+              }
+            },
+            "title": "Constraints",
+            "type": "object"
+          },
+          "Gap": {
+            "additionalProperties": false,
+            "description": "Pure capability/data gap evaluation request (strict, no extra fields).",
+            "properties": {
+              "topic": {
+                "maxLength": 160,
+                "minLength": 1,
+                "title": "Topic",
+                "type": "string"
+              },
+              "missing_data": {
+                "maxLength": 160,
+                "minLength": 1,
+                "title": "Missing Data",
+                "type": "string"
+              },
+              "relevant_sources": {
+                "items": {
+                  "type": "string"
+                },
+                "title": "Relevant Sources",
+                "type": "array"
+              },
+              "used_sources": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "type": "string"
+                    },
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Used Sources"
+              },
+              "blocks_judgment": {
+                "default": false,
+                "title": "Blocks Judgment",
+                "type": "boolean"
+              },
+              "occurrences": {
+                "default": 1,
+                "minimum": 1,
+                "title": "Occurrences",
+                "type": "integer"
+              },
+              "proposal_authorized": {
+                "default": false,
+                "title": "Proposal Authorized",
+                "type": "boolean"
+              },
+              "benefit": {
+                "default": "",
+                "maxLength": 360,
+                "title": "Benefit",
+                "type": "string"
+              },
+              "required_permission": {
+                "default": "",
+                "maxLength": 360,
+                "title": "Required Permission",
+                "type": "string"
+              },
+              "acceptance_criteria": {
+                "default": "",
+                "maxLength": 360,
+                "title": "Acceptance Criteria",
+                "type": "string"
+              }
+            },
+            "required": [
+              "topic",
+              "missing_data"
+            ],
+            "title": "Gap",
+            "type": "object"
+          },
+          "Intervention": {
+            "additionalProperties": false,
+            "description": "Pure intervention decision request (strict, no extra fields).",
+            "properties": {
+              "mode": {
+                "enum": [
+                  "listen",
+                  "explicit",
+                  "proactive",
+                  "analyze"
+                ],
+                "title": "Mode",
+                "type": "string"
+              },
+              "event_key": {
+                "maxLength": 160,
+                "minLength": 1,
+                "title": "Event Key",
+                "type": "string"
+              },
+              "kind": {
+                "maxLength": 160,
+                "minLength": 1,
+                "title": "Kind",
+                "type": "string"
+              },
+              "topic": {
+                "default": "general",
+                "minLength": 1,
+                "title": "Topic",
+                "type": "string"
+              },
+              "stage_confirmed": {
+                "default": false,
+                "title": "Stage Confirmed",
+                "type": "boolean"
+              },
+              "resistance": {
+                "default": false,
+                "title": "Resistance",
+                "type": "boolean"
+              },
+              "repeated_failure": {
+                "default": false,
+                "title": "Repeated Failure",
+                "type": "boolean"
+              },
+              "willing": {
+                "default": true,
+                "title": "Willing",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "mode",
+              "event_key",
+              "kind"
+            ],
+            "title": "Intervention",
+            "type": "object"
+          },
+          "Request": {
+            "additionalProperties": false,
+            "properties": {
+              "intent": {
+                "enum": [
+                  "analyze_personal_problem",
+                  "review",
+                  "purchase",
+                  "impulse",
+                  "behavior",
+                  "growth",
+                  "listen",
+                  "general"
+                ],
+                "title": "Intent",
+                "type": "string"
+              },
+              "domains": {
+                "items": {
+                  "enum": [
+                    "memory",
+                    "inventory",
+                    "purchases",
+                    "rules",
+                    "behavior",
+                    "growth",
+                    "practice",
+                    "review",
+                    "reflection"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 9,
+                "title": "Domains",
+                "type": "array"
+              },
+              "authorized_domains": {
+                "anyOf": [
+                  {
+                    "items": {
+                      "enum": [
+                        "memory",
+                        "inventory",
+                        "purchases",
+                        "rules",
+                        "behavior",
+                        "growth",
+                        "practice",
+                        "review",
+                        "reflection"
+                      ],
+                      "type": "string"
+                    },
+                    "maxItems": 9,
+                    "type": "array"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Authorized Domains"
+              },
+              "related_domains": {
+                "items": {
+                  "enum": [
+                    "memory",
+                    "inventory",
+                    "purchases",
+                    "rules",
+                    "behavior",
+                    "growth",
+                    "practice",
+                    "review",
+                    "reflection"
+                  ],
+                  "type": "string"
+                },
+                "maxItems": 9,
+                "title": "Related Domains",
+                "type": "array"
+              },
+              "complexity": {
+                "default": "medium",
+                "enum": [
+                  "low",
+                  "medium",
+                  "high"
+                ],
+                "title": "Complexity",
+                "type": "string"
+              },
+              "intervention": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Intervention"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "gap": {
+                "anyOf": [
+                  {
+                    "$ref": "#/$defs/Gap"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null
+              },
+              "requested_guidance": {
+                "items": {
+                  "pattern": "^[a-z][a-z_-]{0,47}$",
+                  "type": "string"
+                },
+                "maxItems": 10,
+                "title": "Requested Guidance",
+                "type": "array"
+              },
+              "user_facts": {
+                "items": {
+                  "maxLength": 360,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 8,
+                "title": "User Facts",
+                "type": "array"
+              },
+              "user_needs": {
+                "items": {
+                  "maxLength": 360,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "title": "User Needs",
+                "type": "array"
+              },
+              "hypotheses": {
+                "items": {
+                  "maxLength": 360,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 5,
+                "title": "Hypotheses",
+                "type": "array"
+              },
+              "summary": {
+                "anyOf": [
+                  {
+                    "maxLength": 360,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Summary"
+              },
+              "constraints": {
+                "$ref": "#/$defs/Constraints"
+              },
+              "layer": {
+                "default": 1,
+                "maximum": 4,
+                "minimum": 1,
+                "title": "Layer",
+                "type": "integer"
+              },
+              "refs": {
+                "items": {
+                  "maxLength": 360,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 12,
+                "title": "Refs",
+                "type": "array"
+              },
+              "limit": {
+                "default": 5,
+                "maximum": 12,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "offset": {
+                "default": 0,
+                "maximum": 1000000,
+                "minimum": 0,
+                "title": "Offset",
+                "type": "integer"
+              },
+              "query": {
+                "anyOf": [
+                  {
+                    "maxLength": 360,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Query"
+              },
+              "topic": {
+                "anyOf": [
+                  {
+                    "maxLength": 360,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Topic"
+              },
+              "today": {
+                "anyOf": [
+                  {
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Today"
+              },
+              "current_preference": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "brief",
+                      "detailed",
+                      "listen"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Current Preference"
+              }
+            },
+            "required": [
+              "intent"
+            ],
+            "title": "Request",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "request": {
+            "$ref": "#/$defs/Request"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "get_life_guidanceArguments"
+      },
+      "outputSchema": {
+        "$defs": {
+          "JsonValue": {}
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "get_life_guidanceDictOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "explain_trace",
+      "description": "[专业查询] 只按本会话单个凭据查询。用户询问依据时按本次会话的 trace_id 核实最小调用凭据，不提供正文。",
+      "inputSchema": {
+        "type": "object",
+        "$defs": {
+          "Explain": {
+            "additionalProperties": false,
+            "properties": {
+              "trace_id": {
+                "pattern": "^[0-9a-f]{32}$",
+                "title": "Trace Id",
+                "type": "string"
+              }
+            },
+            "required": [
+              "trace_id"
+            ],
+            "title": "Explain",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "request": {
+            "$ref": "#/$defs/Explain"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "explain_traceArguments"
+      },
+      "outputSchema": {
+        "$defs": {
+          "JsonValue": {}
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "explain_traceDictOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
         "openWorldHint": false
       }
     }

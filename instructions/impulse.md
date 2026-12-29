@@ -5,7 +5,8 @@
   "level": "L3",
   "summary": "冲动购买",
   "description": "冲动购买时加载",
-  "version": 1,
+  "version": 2,
+  "related_domains": ["behavior"],
   "dependencies": [
     "purchase",
     "maslow"
