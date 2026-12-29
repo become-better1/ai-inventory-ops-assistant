@@ -78,9 +78,9 @@ sudo systemctl start personal-assistant
 
 模式校验拒绝不匹配的数据库，不会自动执行未来版本的结构迁移。升级前应先准备兼容的迁移与回滚方案。
 
-## 结构 v1 或 v2 升级到 v3
+## 结构 v1、v2 或 v3 升级到 v4
 
-新建数据库直接使用结构 v3。已有结构 v1 或 v2 数据库必须先停止业务服务，保留可恢复备份，再执行：
+新建数据库直接使用结构 v4。已有结构 v1、v2 或 v3 数据库必须先停止业务服务，保留可恢复备份，再执行：
 
 ```sh
 python database.py migrate --db /path/to/assistant.sqlite3
@@ -88,13 +88,13 @@ python database.py migrate --db /path/to/assistant.sqlite3
 
 迁移工具先备份，校验既有结构并在事务中应用增量；业务进程拒绝使用未升级的旧数据库。原始 `schema.sql` 保持不可变，增量位于 `migrations/`。先在备份副本演练并核验迁移结果，再恢复服务。回退旧代码时必须配套恢复旧结构备份，恢复点后的写入需要另行处理。
 
-v3 新增成长目标及相关记录，旧提醒不会自动创建目标。升级后应核对版本、旧库存和操作历史，重启新版服务并刷新客户端工具列表，确认能发现 42 个工具。授权摘要、成长反馈及快照需要与其他私人数据同等保护。
+v4 增加个人记忆、反思和指导版本审计。发布前须打包 instructions/ 全目录，备份旧目录并整目录替换，避免残留废弃模块。用 list_guidance 确认 invalid 为空且核心和领域模块齐全。v3 新增成长目标及相关记录，旧提醒不会自动创建目标。升级后应核对版本、旧库存和操作历史，重启新版服务并刷新客户端工具列表，确认能发现 47 个工具。授权摘要、成长反馈及快照需要与其他私人数据同等保护。
 
-离线回退时停止服务，另行备份 v3 新写入。使用新版维护工具核验迁移前备份和对应清单，先恢复到独立路径，再由匹配旧结构的服务读取。下面的路径仅为占位示例。
+离线回退时停止服务，另行备份 v4 新写入。使用新版维护工具核验迁移前备份和对应清单，先恢复到独立路径，再由匹配旧结构的服务读取。下面的路径仅为占位示例。
 
 ```sh
 python maintenance.py verify /path/to/before-migrate.sqlite3
 python maintenance.py restore /path/to/before-migrate.sqlite3 --db /path/to/isolated-rollback.sqlite3 --confirm-replace
 ```
 
-核对记录后再切换服务路径。不要用旧程序直接打开 v3 数据库。可通过 `python -m unittest test_migrations.MigrationChecks.test_v2_upgrade_rollback_and_restore` 在临时库演练。
+核对记录后再切换服务路径。不要用旧程序直接打开 v4 数据库。可通过 `python -m unittest test_migrations.MigrationChecks.test_v2_upgrade_rollback_and_restore` 在临时库演练。

@@ -37,6 +37,22 @@ class MCPChecks(unittest.IsolatedAsyncioTestCase):
         self.assertTrue(result['ok'])
         return result['data']
 
+    async def test_adaptive_round_trip(self):
+        index = await self.call('list_guidance', domain='growth')
+        self.assertEqual(len(index['data']['modules']), 2)
+        loaded = await self.call('get_guidance', names=['growth', 'review'])
+        self.assertEqual(len(loaded['data']['modules']), 5)
+        saved = await self.call('save_memory', request_key='mem', authorized=True,
+            kind='hypothesis', content='可能晚饭后更容易练习', source='inference', scope='练习')
+        self.assertTrue(saved['ok'])
+        await self.buy()
+        query = dict(purpose='测试', domains=['inventory','memory'], authorized_domains=['inventory','memory'])
+        rows = (await self.call('get_personal_context', **query))['data']['items']
+        self.assertEqual({r['category'] for r in rows}, {'pending','fact'})
+        note = await self.call('record_reflection', request_key='note', authorized=True,
+            topic='练习', signal='low_effect', expected='更轻松', observed='实际没有变化')
+        self.assertEqual(note['data']['level'], 'P2')
+
     async def test_growth_round_trip(self):
         from test_growth import D, PLAN
         common = dict(today=D, authorized=True)

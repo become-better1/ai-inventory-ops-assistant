@@ -1,5 +1,6 @@
 """Shared write boundary for live changes and isolated plan simulations."""
 from contextlib import closing
+import guidance
 import hashlib
 import json
 from uuid import uuid4
@@ -12,7 +13,7 @@ from service_types import DomainError, text
 
 TABLES = {'items', 'purchase_records', 'item_events', 'rooms', 'consumption_rules', 'routine_flows', 'routine_stages', 'behavior_rules'}
 
-TABLES.update({'growth_goals', 'growth_revisions', 'growth_days', 'growth_evidence',
+TABLES.update({'memories', 'reflections', 'guidance_usage', 'growth_goals', 'growth_revisions', 'growth_days', 'growth_evidence',
                'growth_reviews', 'growth_prompts'})
 
 
@@ -143,6 +144,7 @@ class TransactionOperations:
                           (op,request_key,digest,kind,kind,'{}',undo_of,now()))
                 writer = Writer(c,op)
                 result = dict(action(writer), operation_id=op)
+                guidance.audit(writer, kind)
                 writer.validate()
                 writer.snapshots()
                 c.execute('UPDATE operations SET response_json=? WHERE id=?',(dump(result),op))

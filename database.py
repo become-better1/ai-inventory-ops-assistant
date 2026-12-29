@@ -10,10 +10,11 @@ from file_lock import file_lock, lock_path
 
 ROOT = Path(__file__).resolve().parent
 DEFAULT_DB = ROOT / 'data' / 'personal.sqlite3'
-CURRENT_VERSION = 3
+CURRENT_VERSION = 4
 # Immutable migration identities; historical files must never be regenerated in place.
 MIGRATIONS = [(1, 'initial_schema', 'schema.sql', '02d083ae13fb88f3b5a0463f0aadecd794d172d572f6aa2ebc19e2bbdd338ee4'), (2, 'behavior_routines', 'migrations/002_behavior_routines.sql', 'a43e923a31f05b8976089b60c38457a9c8c9cd2bef3a763b4e0d35b74653e596'),
-              (3, 'growth', 'migrations/003_growth.sql', '2165a20622373820e2ace17984f70ced46d34b9f28860e4f81b7e6b976767990')]
+              (3, 'growth', 'migrations/003_growth.sql', '2165a20622373820e2ace17984f70ced46d34b9f28860e4f81b7e6b976767990'),
+              (4, 'adaptive', 'migrations/004_adaptive.sql', '851aff692daa24440fca017a4245a401045e75d2c1be6ae758eaa8b1f9df16ea')]
 
 
 def now():

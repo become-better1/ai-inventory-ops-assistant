@@ -47,7 +47,7 @@ class MigrationChecks(unittest.TestCase):
         self.assertEqual(digest(self.path),before)
         result = migrate(self.path)
         self.assertEqual(inspect_database(result['backup'])['schema_version'],1)
-        self.assertEqual(inspect_database(self.path)['schema_version'],3)
+        self.assertEqual(inspect_database(self.path)['schema_version'],4)
         api = Assistant(self.path)
         self.assertEqual(api.rooms()[0]['name'],'旧书房')
         api.undo('undo-old',op)
@@ -91,7 +91,7 @@ class MigrationChecks(unittest.TestCase):
         self.assertEqual(inspect_database(self.path)['schema_version'], 2)
         saved = migrate(self.path)
         with closing(connect(self.path)) as c:
-            self.assertEqual(validate_schema(c)['schema_version'], 3)
+            self.assertEqual(validate_schema(c)['schema_version'], 4)
             database.check_integrity(c)
             self.assertTrue(c.execute("PRAGMA index_list('growth_days')").fetchall())
         Assistant(self.path).undo('undo-old', op)
@@ -100,6 +100,19 @@ class MigrationChecks(unittest.TestCase):
         self.assertEqual(inspect_database(restored)['schema_version'], 2)
         with closing(connect(restored)) as c:
             self.assertEqual(c.execute('SELECT name FROM rooms').fetchone()[0], '旧书房')
+
+    def test_v3_upgrade_preserves_prior_operations(self):
+        op = self.old_database()
+        with closing(connect(self.path)) as c:
+            for entry in MIGRATIONS[1:3]:
+                c.executescript(database.migration_sql(entry))
+                c.execute('INSERT INTO schema_migrations VALUES (?,?,?,?)',
+                          (entry[0], entry[1], entry[3], now()))
+            c.commit()
+        saved = migrate(self.path)
+        self.assertEqual(saved['schema_version'], 4)
+        self.assertEqual(inspect_database(saved['backup'])['schema_version'], 3)
+        Assistant(self.path).undo('undo-prior', op)
 
     def test_service_lease_prevents_upgrade(self):
         self.old_database()
@@ -120,7 +133,7 @@ class MigrationChecks(unittest.TestCase):
             migrate(self.path)
         with closing(connect(self.path)) as c:
             c.execute('UPDATE schema_migrations SET checksum=? WHERE version=1',(MIGRATIONS[0][3],))
-            c.execute("INSERT INTO schema_migrations VALUES (4,'future','unknown','now')")
+            c.execute("INSERT INTO schema_migrations VALUES (5,'future','unknown','now')")
             c.commit()
         with self.assertRaises(ValueError):
             initialize(self.path)
@@ -148,7 +161,7 @@ class MigrationChecks(unittest.TestCase):
     def test_new_database_has_all_versions_and_constraints(self):
         initialize(self.path)
         with closing(connect(self.path)) as c:
-            self.assertEqual([r[0] for r in c.execute('SELECT version FROM schema_migrations ORDER BY version')],[1,2,3])
+            self.assertEqual([r[0] for r in c.execute('SELECT version FROM schema_migrations ORDER BY version')],[1,2,3,4])
             with self.assertRaises(sqlite3.IntegrityError):
                 c.execute("INSERT INTO routine_flows(id,name,content,created_at,updated_at,is_active) VALUES ('bad','x','x','now','now',2)")
 

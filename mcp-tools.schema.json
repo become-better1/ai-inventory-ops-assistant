@@ -5156,6 +5156,679 @@
         "destructiveHint": true,
         "openWorldHint": false
       }
+    },
+    {
+      "name": "list_guidance",
+      "description": "按领域发现指导模块与版本，invalid 表示不可用。",
+      "inputSchema": {
+        "type": "object",
+        "$defs": {
+          "Index": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "default": 10,
+                "maximum": 50,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "offset": {
+                "default": 0,
+                "minimum": 0,
+                "title": "Offset",
+                "type": "integer"
+              },
+              "domain": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Domain"
+              }
+            },
+            "title": "Index",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "request": {
+            "$ref": "#/$defs/Index"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "list_guidanceArguments"
+      },
+      "outputSchema": {
+        "$defs": {
+          "JsonValue": {}
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "list_guidanceDictOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_guidance",
+      "description": "按依赖加载指导。known 只传当前上下文已有的完整正文哈希，分页读到 has_more=false。",
+      "inputSchema": {
+        "type": "object",
+        "$defs": {
+          "Load": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "default": 10,
+                "maximum": 50,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "offset": {
+                "default": 0,
+                "minimum": 0,
+                "title": "Offset",
+                "type": "integer"
+              },
+              "names": {
+                "items": {
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 20,
+                "minItems": 1,
+                "title": "Names",
+                "type": "array"
+              },
+              "detail": {
+                "default": "full",
+                "enum": [
+                  "summary",
+                  "method",
+                  "full"
+                ],
+                "title": "Detail",
+                "type": "string"
+              },
+              "known": {
+                "additionalProperties": {
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "title": "Known",
+                "type": "object"
+              }
+            },
+            "required": [
+              "names"
+            ],
+            "title": "Load",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "request": {
+            "$ref": "#/$defs/Load"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "get_guidanceArguments"
+      },
+      "outputSchema": {
+        "$defs": {
+          "JsonValue": {}
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "get_guidanceDictOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "get_personal_context",
+      "description": "按目的读取获准领域。授权来自用户，禁止自行扩大。敏感内容另需确认。topic 查同主题反馈。",
+      "inputSchema": {
+        "type": "object",
+        "$defs": {
+          "Context": {
+            "additionalProperties": false,
+            "properties": {
+              "limit": {
+                "default": 10,
+                "maximum": 50,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "offset": {
+                "default": 0,
+                "minimum": 0,
+                "title": "Offset",
+                "type": "integer"
+              },
+              "purpose": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Purpose",
+                "type": "string"
+              },
+              "domains": {
+                "items": {
+                  "enum": [
+                    "memory",
+                    "inventory",
+                    "purchases",
+                    "rules",
+                    "behavior",
+                    "growth",
+                    "practice",
+                    "review",
+                    "reflection"
+                  ],
+                  "type": "string"
+                },
+                "minItems": 1,
+                "title": "Domains",
+                "type": "array"
+              },
+              "authorized_domains": {
+                "items": {
+                  "enum": [
+                    "memory",
+                    "inventory",
+                    "purchases",
+                    "rules",
+                    "behavior",
+                    "growth",
+                    "practice",
+                    "review",
+                    "reflection"
+                  ],
+                  "type": "string"
+                },
+                "title": "Authorized Domains",
+                "type": "array"
+              },
+              "sensitive_confirmed": {
+                "default": false,
+                "title": "Sensitive Confirmed",
+                "type": "boolean"
+              },
+              "query": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Query"
+              },
+              "tag": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Tag"
+              },
+              "status": {
+                "anyOf": [
+                  {
+                    "enum": [
+                      "pending",
+                      "confirmed",
+                      "expired",
+                      "rejected"
+                    ],
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Status"
+              },
+              "updated_since": {
+                "anyOf": [
+                  {
+                    "pattern": "^\\d{4}-\\d{2}-\\d{2}$",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Updated Since"
+              },
+              "topic": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Topic"
+              }
+            },
+            "required": [
+              "purpose",
+              "domains",
+              "authorized_domains"
+            ],
+            "title": "Context",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "request": {
+            "$ref": "#/$defs/Context"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "get_personal_contextArguments"
+      },
+      "outputSchema": {
+        "$defs": {
+          "JsonValue": {}
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "get_personal_contextDictOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "save_memory",
+      "description": "保存授权的长期摘要或按 ID/version 全量修正。假设待验证，个人指令和敏感内容需明确确认。",
+      "inputSchema": {
+        "type": "object",
+        "$defs": {
+          "Memory": {
+            "additionalProperties": false,
+            "properties": {
+              "request_key": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Request Key",
+                "type": "string"
+              },
+              "authorized": {
+                "title": "Authorized",
+                "type": "boolean"
+              },
+              "confirmed": {
+                "default": false,
+                "title": "Confirmed",
+                "type": "boolean"
+              },
+              "evidence": {
+                "items": {
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 16,
+                "title": "Evidence",
+                "type": "array"
+              },
+              "memory_id": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Memory Id"
+              },
+              "version": {
+                "anyOf": [
+                  {
+                    "exclusiveMinimum": 0,
+                    "type": "integer"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Version"
+              },
+              "kind": {
+                "enum": [
+                  "fact",
+                  "preference",
+                  "value",
+                  "context",
+                  "need",
+                  "strength",
+                  "barrier",
+                  "experience",
+                  "hypothesis",
+                  "instruction"
+                ],
+                "title": "Kind",
+                "type": "string"
+              },
+              "content": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Content",
+                "type": "string"
+              },
+              "source": {
+                "enum": [
+                  "user",
+                  "observation",
+                  "inference"
+                ],
+                "title": "Source",
+                "type": "string"
+              },
+              "status": {
+                "default": "pending",
+                "enum": [
+                  "pending",
+                  "confirmed",
+                  "expired",
+                  "rejected"
+                ],
+                "title": "Status",
+                "type": "string"
+              },
+              "scope": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Scope",
+                "type": "string"
+              },
+              "tags": {
+                "items": {
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 16,
+                "title": "Tags",
+                "type": "array"
+              },
+              "sensitive": {
+                "default": false,
+                "title": "Sensitive",
+                "type": "boolean"
+              },
+              "related_ids": {
+                "items": {
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 16,
+                "title": "Related Ids",
+                "type": "array"
+              }
+            },
+            "required": [
+              "request_key",
+              "authorized",
+              "kind",
+              "content",
+              "source",
+              "scope"
+            ],
+            "title": "Memory",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "request": {
+            "$ref": "#/$defs/Memory"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "save_memoryArguments"
+      },
+      "outputSchema": {
+        "$defs": {
+          "JsonValue": {}
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "save_memoryDictOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
+    },
+    {
+      "name": "record_reflection",
+      "description": "保存已授权的非敏感反馈摘要。拒绝或恢复提醒须明确确认。草案不执行。",
+      "inputSchema": {
+        "type": "object",
+        "$defs": {
+          "Reflection": {
+            "additionalProperties": false,
+            "properties": {
+              "request_key": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Request Key",
+                "type": "string"
+              },
+              "authorized": {
+                "title": "Authorized",
+                "type": "boolean"
+              },
+              "confirmed": {
+                "default": false,
+                "title": "Confirmed",
+                "type": "boolean"
+              },
+              "evidence": {
+                "items": {
+                  "maxLength": 2000,
+                  "minLength": 1,
+                  "pattern": "\\S",
+                  "type": "string"
+                },
+                "maxItems": 16,
+                "title": "Evidence",
+                "type": "array"
+              },
+              "topic": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Topic",
+                "type": "string"
+              },
+              "signal": {
+                "enum": [
+                  "negative",
+                  "ineffective",
+                  "conflict",
+                  "low_effect",
+                  "periodic",
+                  "missing_data",
+                  "missing_capability",
+                  "decline",
+                  "resume",
+                  "improved"
+                ],
+                "title": "Signal",
+                "type": "string"
+              },
+              "expected": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Expected",
+                "type": "string"
+              },
+              "observed": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Observed",
+                "type": "string"
+              },
+              "hypothesis": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Hypothesis"
+              },
+              "suggestion": {
+                "anyOf": [
+                  {
+                    "maxLength": 2000,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "title": "Suggestion"
+              },
+              "target": {
+                "default": "action",
+                "enum": [
+                  "action",
+                  "memory",
+                  "rule",
+                  "guidance",
+                  "system"
+                ],
+                "title": "Target",
+                "type": "string"
+              }
+            },
+            "required": [
+              "request_key",
+              "authorized",
+              "topic",
+              "signal",
+              "expected",
+              "observed"
+            ],
+            "title": "Reflection",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "request": {
+            "$ref": "#/$defs/Reflection"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "record_reflectionArguments"
+      },
+      "outputSchema": {
+        "$defs": {
+          "JsonValue": {}
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "record_reflectionDictOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": false,
+        "destructiveHint": true,
+        "openWorldHint": false
+      }
     }
   ]
 }
