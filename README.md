@@ -24,7 +24,7 @@
 | 服务部署 | Ubuntu 24.04 / Python 3.12 上通过测试，使用 systemd 托管隧道与 MCP 子进程 |
 | 运行维护 | 健康与就绪检查、异常退出重启、开机自启、一致性备份和离线恢复 |
 
-正式功能于 2026-11-13 在 Ubuntu 24.04 / Python 3.12 完成回归、迁移、连接刷新和代表性只读对话验收。展示版使用独立虚构数据，具体本地验证与 CI 状态见 [验证记录](docs/verification.md)。未进行负载测试、整机重启演练或生产 SLA 评估。
+2026-12-29，四阶段功能随 `b0061a7` 发布到正式环境。测试版使用独立虚构数据完成七组真实对话，正式版在未指定应用的情况下完成一次只读复盘。详见[四阶段发布与验证记录](docs/verification.md)。尚未进行负载测试、整机重启演练或生产 SLA 评估。
 
 ## OpenSpec 开发导航
 
@@ -32,21 +32,21 @@
 
 正式规格记录当前关键行为，每份列出对应的测试模块。库存、订单、退货、消费汇总与房间归类共用写入保护；行为计划先在隔离副本预览，再确认执行。修改前对照相关规格和测试，完成后运行 `openspec validate --all --strict`。
 
-## 默认入口与真实对话验收（本地候选版）
+## 默认入口与真实对话验收
 
-[配置与验收手册](docs/entry.md)包含工具描述切换、只读审计核对、独立对话试验与回退。离线检查不代表 ChatGPT 已采用新文案。
+ChatGPT 管理连续对话，Python 按授权核实长期记录。复杂问题可通过 `get_life_guidance` 加载相关指导，简单记账仍直达原工具。共享隧道无法可靠绑定会话时，统一入口只提供通用方法，个人记录由已有授权工具查询。详见[客户端配置与验收手册](docs/entry.md)。
 
-## 按需指导与个人记忆（v4 本地开发版）
+## 按需指导与个人记忆（SQLite v4）
 
-[使用说明](docs/adaptive.md)覆盖分层 Instructions、跨领域查询、纠错和反馈。启动前需完整安装 instructions/ 并离线迁移数据库。以下 v3 上线记录不代表 v4 已部署。
+[使用说明](docs/adaptive.md)覆盖分层 Instructions、跨领域查询、纠错和反馈。部署时须完整安装 `instructions/`。本次正式库已是 v4，无需迁移。旧版数据库请参阅[离线升级说明](docs/deployment.md)。
 
-## 持续成长目标（v3 已上线）
+## 持续成长目标（自 v3 起）
 
 助手的长期方向是帮助用户接纳真实状态，解决现实问题，逐步提升能力和改善生活。当前版本可以按用户确认的阶段提醒行动。用户可以跨天练习一个成长目标，分别观察行动、实际效果和整体生活变化。
 
 [产品说明与使用示例](docs/growth-goals.md) · [OpenSpec 提案](openspec/changes/archive/2026-12-28-add-continuous-growth-goals/proposal.md) · [实施清单](openspec/changes/archive/2026-12-28-add-continuous-growth-goals/tasks.md)
 
-新增六个 MCP 工具，支持目标调整、实践记录和对话中的周期复盘。旧库启动前需[离线升级到当前版本](docs/deployment.md)，然后刷新客户端工具列表。正式实例已完成 v3 升级和客户端工具刷新。后续发布可使用[Workbench CLI 与部署 Skill](docs/workbench-cli.md)。
+六个成长工具支持目标调整、实践记录和对话中的周期复盘。发布流程见 [Workbench CLI 与部署 Skill](docs/workbench-cli.md)。
 
 ## 三分钟了解
 
@@ -132,6 +132,9 @@ python mcp_server.py --db data/demo.sqlite3
 | 文件 | 职责 |
 | --- | --- |
 | `mcp_server.py` | MCP 工具、参数校验、预览确认与结构化错误 |
+| `life_entry.py` / `entry_audit.py` | 只读指导、调用凭据与按权限解释 |
+| `life_associations.py` / `life_intervention.py` | 关联证据、偏好优先级、提醒去重与缺口草案 |
+| `entry_benchmark.py` / `test_entry_replay.py` | 真实对话计分与隔离协议回放 |
 | `growth.py` / `growth_protocol.py` | 目标版本、实践证据、提示资格、复盘统计与成长工具参数 |
 | `service.py` / `orders.py` | 业务入口、购买、退货与订单去重 |
 | `transactions.py` | 写锁、幂等、完整性校验、快照与撤销，供计划模拟复用写入器 |
