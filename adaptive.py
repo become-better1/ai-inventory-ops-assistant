@@ -54,6 +54,12 @@ class Write(Strict):
     evidence: list[Text] = Field(default_factory=list, max_length=16)
 
 
+class CaseSearch(Strict):
+    purpose: Text
+    keywords: Text = Field(max_length=160, description='主题、地点、物品等具体关键词，空格分隔')
+    authorized: bool = Field(description='仅在当前用户已允许参考个人案例时为 true')
+
+
 class CaseFragment(Strict):
     topics: list[Text] = Field(min_length=1, max_length=8)
     observation: Text = Field(description='用户叙述的具体经历，不补写原因')
@@ -91,9 +97,10 @@ class Reflection(Write):
     target: Literal['action', 'memory', 'rule', 'guidance', 'system'] = 'action'
 
 
-MODELS = dict(list_guidance=Index, get_guidance=Load, get_personal_context=Context,
+MODELS = dict(search_cases=CaseSearch, list_guidance=Index, get_guidance=Load, get_personal_context=Context,
               save_memory=Memory, record_reflection=Reflection)
 DESCRIPTIONS = {
+    'search_cases': ('仅在已有记忆读取授权下检索最多三条有效、非敏感的经历。只读，拒绝参考时不调用。', True),
     'list_guidance': ('按领域发现指导模块与版本，invalid 表示不可用。', True),
     'get_guidance': ('按依赖加载指导。known 只传当前上下文已有的完整正文哈希，分页读到 has_more=false。', True),
     'get_personal_context': ('按目的读取获准领域。授权来自用户，禁止自行扩大。敏感内容另需确认。topic 查同主题反馈。', True),
@@ -226,6 +233,16 @@ class AdaptiveOperations:
 
     def get_guidance(self, **kwargs):
         return guidance.resolve(**Load(**kwargs).model_dump())
+
+    def search_cases(self, **kwargs):
+        req = CaseSearch(**kwargs)
+        if not req.authorized:
+            raise ValueError('Missing case authorization')
+        result = self.get_personal_context(
+            purpose=req.purpose, domains=['memory'], authorized_domains=['memory'],
+            case_topic=req.keywords, limit=3)
+        return dict(matches=[dict(id=row['id'], fragments=row['details']['case_fragments'])
+                             for row in result['items']], has_more=result['has_more'])
 
     def get_personal_context(self, **kwargs):
         req = Context(**kwargs)

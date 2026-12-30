@@ -5158,6 +5158,71 @@
       }
     },
     {
+      "name": "search_cases",
+      "description": "[专业查询] 用户问个人建议、出行安排、收纳或复盘时，若类似经历可能影响选择，先用本工具按地点、物品、行为查相关案例。只参考相关片段，区分用户观点与 AI 推测。仅在已有记忆读取授权下检索最多三条有效、非敏感的经历。只读，拒绝参考时不调用。",
+      "inputSchema": {
+        "type": "object",
+        "$defs": {
+          "CaseSearch": {
+            "additionalProperties": false,
+            "properties": {
+              "purpose": {
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Purpose",
+                "type": "string"
+              },
+              "keywords": {
+                "description": "主题、地点、物品等具体关键词，空格分隔",
+                "maxLength": 2000,
+                "minLength": 1,
+                "pattern": "\\S",
+                "title": "Keywords",
+                "type": "string"
+              },
+              "authorized": {
+                "description": "仅在当前用户已允许参考个人案例时为 true",
+                "title": "Authorized",
+                "type": "boolean"
+              }
+            },
+            "required": [
+              "purpose",
+              "keywords",
+              "authorized"
+            ],
+            "title": "CaseSearch",
+            "type": "object"
+          }
+        },
+        "properties": {
+          "request": {
+            "$ref": "#/$defs/CaseSearch"
+          }
+        },
+        "required": [
+          "request"
+        ],
+        "title": "search_casesArguments"
+      },
+      "outputSchema": {
+        "$defs": {
+          "JsonValue": {}
+        },
+        "additionalProperties": {
+          "$ref": "#/$defs/JsonValue"
+        },
+        "title": "search_casesDictOutput",
+        "type": "object"
+      },
+      "annotations": {
+        "readOnlyHint": true,
+        "destructiveHint": false,
+        "openWorldHint": false
+      }
+    },
+    {
       "name": "list_guidance",
       "description": "[专业查询] 用户话题超出常见已知模块名，或需确认某领域有哪些可用指导模块时调用。按领域发现指导模块与版本，invalid 表示不可用。",
       "inputSchema": {
@@ -5315,7 +5380,7 @@
     },
     {
       "name": "get_personal_context",
-      "description": "[入口] 用户说“结合我以往情况分析”“我之前对这事怎么看”等需参考个人背景、偏好与过往经历时调用。为个人出行、活动安排等具体问题给建议时，若相关经历有帮助且已授权，先查 memory 个人案例（如出行）。case_topic 传地点或相关主题词，多个词用空格分隔，只返回相关片段，查完整案例用 tag=personal-case、status=confirmed 和关键词 query。按目的读取获准领域。授权来自用户，禁止自行扩大。敏感内容另需确认。topic 查同主题反馈。",
+      "description": "[入口] 用户说“结合我以往情况分析”“我之前对这事怎么看”等需参考个人背景、偏好与过往经历时调用。个人案例建议优先用 search_cases。case_topic 传地点或相关主题词，多个词用空格分隔，只返回相关片段，查完整案例用 tag=personal-case、status=confirmed 和关键词 query。按目的读取获准领域。授权来自用户，禁止自行扩大。敏感内容另需确认。topic 查同主题反馈。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -6173,7 +6238,7 @@
     },
     {
       "name": "get_life_guidance",
-      "description": "[入口] 复杂分析优先。此工具不保证返回个人案例，需要时另用 get_personal_context 查询。晚睡复盘用 review，需行为指导时一并传 requested_guidance=[\"behavior\"]。已返回的方法无需再用 get_guidance 加载。复杂个人问题、消费判断和复盘先按意图读取指导与获准事实。未核实需用已授权专业查询补充。只读，不用于普通问答或简单记账。",
+      "description": "[入口] 复杂分析优先。此工具不保证返回个人案例，需要时另用 search_cases 查询。晚睡复盘用 review，需行为指导时一并传 requested_guidance=[\"behavior\"]。已返回的方法无需再用 get_guidance 加载。复杂个人问题、消费判断和复盘先按意图读取指导与获准事实。未核实需用已授权专业查询补充。只读，不用于普通问答或简单记账。",
       "inputSchema": {
         "type": "object",
         "$defs": {

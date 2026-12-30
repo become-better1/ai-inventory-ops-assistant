@@ -466,7 +466,7 @@ class AuditedServer(MCPServer):
         lower = tool_name.lower()
         if "guidance" in lower:
             return "guidance"
-        if "personal_context" in lower or "context" in lower:
+        if lower == "search_cases" or "personal_context" in lower or "context" in lower:
             return "personal_context"
         if "review" in lower:
             return "review"
@@ -610,6 +610,8 @@ class AuditedServer(MCPServer):
                         if any(m["name"] not in requested for m in guidance_modules)
                         else "direct"
                     )
+                elif logged_tool == "search_cases":
+                    context_domains = ["memory"] if payload.get("matches") else []
                 elif logged_tool == "get_personal_context":
                     context_domains = sorted({item["domain"] for item in payload["items"]})
             except Exception:

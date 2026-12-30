@@ -29,7 +29,7 @@ class EntryTests(unittest.TestCase):
         def hint(**args):
             result = self.ask(grant=None, **args)
             self.assertFalse(result["verified_facts"])
-            return "case_topic" in "".join(result.get("constraints", []))
+            return "search_cases" in "".join(result.get("constraints", []))
 
         self.assertTrue(hint(intent="behavior"))
         self.assertFalse(hint(intent="behavior", authorized_domains=["behavior"]))

@@ -45,6 +45,11 @@ class MCPChecks(unittest.IsolatedAsyncioTestCase):
         part, = row['details']['case_fragments']
         self.assertEqual(part['user_view'], '想早到五分钟')
         self.assertIn('可能', part['ai_view'])
+        lookup = dict(purpose='准备',keywords='换鞋')
+        denied = await self.call('search_cases', authorized=False, **lookup)
+        self.assertFalse(denied['ok'])
+        found = await self.call('search_cases', authorized=True, **lookup)
+        self.assertEqual(found['data']['matches'], [dict(id=row['id'], fragments=[part])])
 
     async def buy(self):
         result=await self.call('record_purchase',request_key='buy',name='鼠标',

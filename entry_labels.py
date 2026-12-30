@@ -139,6 +139,7 @@ LABELS = {
         "重要修改",
         "聊完阶段回顾后，用户明确同意“把这次复盘结论存下来”或要求修订已存复盘时调用。",
     ],
+    "search_cases": ["专业查询", "用户问个人建议、出行安排、收纳或复盘时，若类似经历可能影响选择，先用本工具按地点、物品、行为查相关案例。只参考相关片段，区分用户观点与 AI 推测。"],
     "list_guidance": ["专业查询", "用户话题超出常见已知模块名，或需确认某领域有哪些可用指导模块时调用。"],
     "get_guidance": [
         "专业查询",
@@ -146,7 +147,7 @@ LABELS = {
     ],
     "get_personal_context": [
         "入口",
-        "用户说“结合我以往情况分析”“我之前对这事怎么看”等需参考个人背景、偏好与过往经历时调用。为个人出行、活动安排等具体问题给建议时，若相关经历有帮助且已授权，先查 memory 个人案例（如出行）。case_topic 传地点或相关主题词，多个词用空格分隔，只返回相关片段，查完整案例用 tag=personal-case、status=confirmed 和关键词 query。",
+        "用户说“结合我以往情况分析”“我之前对这事怎么看”等需参考个人背景、偏好与过往经历时调用。个人案例建议优先用 search_cases。case_topic 传地点或相关主题词，多个词用空格分隔，只返回相关片段，查完整案例用 tag=personal-case、status=confirmed 和关键词 query。",
     ],
     "save_memory": ["重要修改", "用户要求保存案例时先加载 memory 指导，使用 kind=experience、source=user，content 保留用户原述，case_fragments 分主题记录经历、用户观点和 AI 推测。用户说“记住我偏好安静的学习环境”或要求更正已存个人长期画像时调用。"],
     "record_reflection": [
@@ -155,6 +156,6 @@ LABELS = {
     ],
 }
 LABELS.update({
-    "get_life_guidance": ["入口", "复杂分析优先。此工具不保证返回个人案例，需要时另用 get_personal_context 查询。晚睡复盘用 review，需行为指导时一并传 requested_guidance=[\"behavior\"]。已返回的方法无需再用 get_guidance 加载。"],
+    "get_life_guidance": ["入口", "复杂分析优先。此工具不保证返回个人案例，需要时另用 search_cases 查询。晚睡复盘用 review，需行为指导时一并传 requested_guidance=[\"behavior\"]。已返回的方法无需再用 get_guidance 加载。"],
     "explain_trace": ["专业查询", "只按本会话单个凭据查询。"],
 })

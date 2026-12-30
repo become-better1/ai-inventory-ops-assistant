@@ -374,8 +374,8 @@ class Entry:
                 and (req.authorized_domains is None or "memory" in req.authorized_domains)):
             result["constraints"].append(
                 "这里仅返回方法，不代表没有个人案例。为具体个人情境给建议时，若过往经历可能改变方案，"
-                "在用户允许且已获独立授权时，先调用 get_personal_context 查询 memory。"
-                "case_topic 用可跨活动的主题（如出行、准备），未命中可用具体地点或事物名再查。"
+                "在用户允许且已获独立授权时，先调用 search_cases 查询个人经历。"
+                "keywords 用具体地点、物品或可跨活动的主题（如出行、准备），未命中可用具体地点或事物名再查。"
                 "仅将相关经历应用于当前建议，区分实际结果和未验证设想。用户拒绝时跳过。"
             )
         if req.intent == "review" and "review" in modules:

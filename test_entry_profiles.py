@@ -24,8 +24,8 @@ class TestEntryProfiles(unittest.IsolatedAsyncioTestCase):
             default_tools = await self._list_tools(root / "default.sqlite3", "")
             baseline_tools = await self._list_tools(root / "baseline.sqlite3", "baseline")
 
-        self.assertEqual(len(default_tools), 49)
-        self.assertEqual(len(baseline_tools), 49)
+        self.assertEqual(len(default_tools), 50)
+        self.assertEqual(len(baseline_tools), 50)
         self.assertEqual([t["name"] for t in default_tools], [t["name"] for t in baseline_tools])
 
         for default_tool, baseline_tool in zip(default_tools, baseline_tools):

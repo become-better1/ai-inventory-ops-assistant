@@ -31,7 +31,7 @@ _MOD_GROUPS = {
     "behavior": "routine_flows routine_stages behavior_rules behavior_candidates create_behavior_rule update_behavior_rule delete_behavior_rule create_routine_flow update_routine_flow preview_behavior_plan apply_behavior_plan",
     "growth": "get_growth_goal change_growth_goal record_growth_practice record_growth_prompt get_growth_review save_growth_review",
     "guidance": "list_guidance get_guidance get_life_guidance explain_trace",
-    "context": "get_personal_context save_memory record_reflection",
+    "context": "search_cases get_personal_context save_memory record_reflection",
 }
 TOOL_MODULES = {t: m for m, s in _MOD_GROUPS.items() for t in s.split()}
 

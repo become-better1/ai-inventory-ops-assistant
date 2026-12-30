@@ -199,9 +199,9 @@ class ToolAdapter:
     def invoke(self,name,request):
         try:
             grant = life_entry.BINDING.get()
-            if grant is not None and name in ('get_personal_context','save_memory','record_reflection'):
+            if grant is not None and name in ('get_personal_context','search_cases','save_memory','record_reflection'):
                 domains = (set(request.domains) if name == 'get_personal_context' else
-                           {'memory' if name == 'save_memory' else 'reflection'})
+                           {'memory' if name in ('save_memory','search_cases') else 'reflection'})
                 if name == 'record_reflection' and request.intervention and request.intervention.kind in ('practice','review'):
                     domains.update(('growth','practice','review'))
                 sensitive = getattr(request,'sensitive_confirmed',False) or getattr(request,'sensitive',False)
@@ -271,6 +271,7 @@ def create_server(path=DEFAULT_DB, *, grant_provider=None):
     descriptions=_resolve_descriptions()
     enabled = os.getenv('LIFE_ENTRY','1') != '0'
     if not enabled:
+        descriptions.pop('search_cases')
         for key in life_entry.MODELS:
             descriptions.pop(key)
     server=AuditedServer(
