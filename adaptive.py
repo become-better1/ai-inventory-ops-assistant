@@ -40,6 +40,7 @@ class Context(Page):
     sensitive_confirmed: bool = False
     query: Text | None = None
     tag: Text | None = None
+    case_topic: Text | None = Field(default=None, description='精确匹配个人案例主题，仅返回相关片段，不可用于全量更新')
     status: Status | None = None
     updated_since: Day | None = None
     topic: Text | None = None
@@ -52,7 +53,15 @@ class Write(Strict):
     evidence: list[Text] = Field(default_factory=list, max_length=16)
 
 
+class CaseFragment(Strict):
+    topics: list[Text] = Field(min_length=1, max_length=8)
+    observation: Text = Field(description='用户叙述的具体经历，不补写原因')
+    user_view: Text | None = Field(default=None, description='仅用户表达过的观点，未表达则留空')
+    ai_view: Text | None = Field(default=None, description='AI 的参考解释或建议，不代表用户观点或已验证事实')
+
+
 class Memory(Write):
+    case_fragments: list[CaseFragment] | None = Field(default=None, min_length=1, max_length=16)
     association: Association | None = None
     memory_id: Text | None = None
     version: Version | None = None
@@ -108,7 +117,7 @@ SOURCES = {
 def context_rows(c, req, *, refs=(), entry=False):
     queries, args = [], []
     for domain in dict.fromkeys(req.domains):
-        if (req.tag or req.status) and domain != 'memory':
+        if (req.tag or req.status or req.case_topic) and domain != 'memory':
             continue
         if req.topic and domain != 'reflection':
             continue
@@ -142,6 +151,11 @@ def context_rows(c, req, *, refs=(), entry=False):
                 args.append(req.status)
             else:
                 sql += " AND status IN ('confirmed','pending')"
+            if req.case_topic:
+                sql += """ AND kind='experience' AND status='confirmed' AND EXISTS (
+                    SELECT 1 FROM json_each(payload,'$.case_fragments') AS f,
+                    json_each(f.value,'$.topics') AS t WHERE t.value=?)"""
+                args.append(req.case_topic)
             if req.tag:
                 sql += " AND EXISTS (SELECT 1 FROM json_each(payload,'$.tags') WHERE value=?)"
                 args.append(req.tag)
@@ -166,6 +180,10 @@ def context_rows(c, req, *, refs=(), entry=False):
         if entry and item['domain'] == 'practice':
             details = {k:details[k] for k in ('goal_id','day','level','effect','disputed') if k in details}
         if item['domain'] == 'memory':
+            if req.case_topic:
+                details = dict(partial_case=True, kind=details['kind'], status=details['status'],
+                               case_fragments=[fragment for fragment in details['case_fragments']
+                                               if req.case_topic in fragment['topics']])
             if 'association' in details:
                 details['evidence_state'] = evidence_state(Association(**details['association']))
             item['category'] = details['kind'] if details['status'] == 'confirmed' else details['status']
@@ -187,6 +205,8 @@ class AdaptiveOperations:
 
     def get_personal_context(self, **kwargs):
         req = Context(**kwargs)
+        if req.case_topic and (req.query or req.topic or req.status not in (None, 'confirmed')):
+            raise ValueError('主题片段查询不能混用全文、反思或非有效状态筛选')
         ceiling = os.getenv('ASSISTANT_CONTEXT_DOMAINS')
         granted = set(req.authorized_domains)
         if ceiling is not None:
@@ -206,9 +226,20 @@ class AdaptiveOperations:
         if req.status == 'confirmed' and (req.source == 'inference' or req.kind == 'hypothesis'):
             raise ValueError('Record user verification separately from inference')
 
+        if req.case_fragments or 'personal-case' in req.tags:
+            if (not req.case_fragments or req.kind != 'experience' or req.source != 'user'
+                    or not req.confirmed or req.status == 'pending' or req.association):
+                raise ValueError('个人案例需要已授权的用户经历和独立片段，不能附加推断关联')
+            if 'personal-case' not in req.tags:
+                if len(req.tags) >= 16:
+                    raise ValueError('请为案例标记预留一个标签')
+                req.tags.append('personal-case')
+
         def save(w):
             key = req.memory_id
             payload = req.model_dump(include={'content','source','scope','tags','evidence','related_ids'})
+            if req.case_fragments:
+                payload['case_fragments'] = [part.model_dump(exclude_none=True) for part in req.case_fragments]
             if req.association:
                 if req.association.attitude != 'neutral' and not req.confirmed:
                     raise ValueError('Confirm user attitude')
@@ -223,13 +254,18 @@ class AdaptiveOperations:
                     raise ValueError('Cannot downgrade sensitivity')
                 if not req.confirmed:
                     raise ValueError('Confirm correction')
-                if 'association' in json.loads(old['payload']) and not req.association:
+                prior = json.loads(old['payload'])
+                if 'case_fragments' in prior and not req.case_fragments:
+                    raise ValueError('更新案例需提供完整案例及所有保留片段')
+                if 'association' in prior and not req.association:
                     raise ValueError('Include association when correcting this record')
                 w.update('memories', key, values)
             else:
                 key = w.insert('memories', values)
             return dict(memory_id=key, version=w.get('memories', key)['version'], status=req.status)
-        return self._write(req.request_key, 'save_memory', req.model_dump(exclude={'association'} if req.association is None else set()), save)
+        # Keep the original idempotency payload for ordinary memories.
+        omit = {key for key in ('association', 'case_fragments') if getattr(req, key) is None}
+        return self._write(req.request_key, 'save_memory', req.model_dump(exclude=omit), save)
 
     def record_reflection(self, **kwargs):
         req = Reflection(**kwargs)

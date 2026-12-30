@@ -31,6 +31,21 @@ class MCPChecks(unittest.IsolatedAsyncioTestCase):
         self.assertIsNotNone(result.structured_content)
         return result.structured_content
 
+    async def test_case_fragment_roundtrip(self):
+        saved = await self.call('save_memory', request_key='case1', kind='experience',
+            scope='活动', content='到场换鞋花了时间，我想早到五分钟。', source='user',
+            authorized=True, confirmed=True, status='confirmed',
+            case_fragments=[dict(topics=['准备'], observation='换鞋花了时间',
+                                 user_view='想早到五分钟', ai_view='其他需要换装备的活动也可能适用')])
+        self.assertTrue(saved['ok'], saved)
+        response = await self.call('get_personal_context', purpose='活动准备', domains=['memory'],
+                                   authorized_domains=['memory'], case_topic='准备')
+        row, = response['data']['items']
+        self.assertEqual(row['id'], saved['data']['memory_id'])
+        part, = row['details']['case_fragments']
+        self.assertEqual(part['user_view'], '想早到五分钟')
+        self.assertIn('可能', part['ai_view'])
+
     async def buy(self):
         result=await self.call('record_purchase',request_key='buy',name='鼠标',
             quantity=2,total_amount_minor=40000,currency='CNY')

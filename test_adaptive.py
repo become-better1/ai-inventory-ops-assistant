@@ -21,6 +21,56 @@ class AdaptiveChecks(unittest.TestCase):
                            source='user', content='喜欢安静', tags=['环境'])
         self.query = dict(purpose='学习', domains=['memory'], authorized_domains=['memory'])
 
+    def case(self):
+        return dict(self.memory, kind='experience', scope='打球', tags=[], status='confirmed',
+                    confirmed=True, content='打车晕车。换鞋费时，下次早到。少喝水时运动更舒服。',
+                    case_fragments=[
+                        dict(topics=['出行','交通'], observation='打车晕车', ai_view='或可预留交通时间'),
+                        dict(topics=['准备'], observation='换鞋费时', user_view='下次早到'),
+                        dict(topics=['补水'], observation='少喝水时运动更舒服',
+                             user_view='这是当时的感受', ai_view='单次经历未必适用于其他运动')])
+
+    def test_personal_case_topics(self):
+        case = self.case()
+        saved = self.api.save_memory(**case)
+        self.assertEqual(saved, self.api.save_memory(**case))
+        api = Assistant(self.root/'fixture.sqlite3')
+        full = api.get_personal_context(**self.query, tag='personal-case')['items']
+        self.assertEqual(len(full), 1)
+        self.assertEqual(full[0]['details']['content'], case['content'])
+        self.assertEqual(full[0]['details']['case_fragments'], case['case_fragments'])
+        for topic in ('出行','交通'):
+            row, = api.get_personal_context(**dict(self.query,purpose='面试',case_topic=topic))['items']
+            self.assertEqual(row['id'],saved['memory_id'])
+            self.assertEqual(row['details']['case_fragments'],case['case_fragments'][:1])
+            self.assertNotIn('content',row['details'])
+            self.assertTrue(row['details']['partial_case'])
+        self.assertFalse(api.get_personal_context(**self.query,case_topic='出')['items'])
+
+    def test_case_corrections(self):
+        case = self.case()
+        saved = self.api.save_memory(**case)
+        edit = dict(case, request_key='edit', memory_id=saved['memory_id'], version=saved['version'])
+        with self.assertRaises(ValueError):
+            self.api.save_memory(**dict(edit, case_fragments=None))
+        edit['case_fragments'][0]['topics'] = ['乘车']
+        updated = self.api.save_memory(**edit)
+        self.assertFalse(self.api.get_personal_context(**self.query,case_topic='出行')['items'])
+        self.assertTrue(self.api.get_personal_context(**self.query,case_topic='乘车')['items'])
+        self.api.save_memory(**dict(edit,request_key='stop',version=updated['version'],status='expired'))
+        self.assertFalse(self.api.get_personal_context(**self.query,case_topic='乘车')['items'])
+
+    def test_case_boundaries(self):
+        case = self.case()
+        for change in [dict(source='inference'),dict(confirmed=False),dict(authorized=False),
+                       dict(case_fragments=[]),dict(kind='instruction'),dict(status='pending')]:
+            with self.subTest(change=change), self.assertRaises(ValueError):
+                self.api.save_memory(**dict(case, **change))
+        self.api.save_memory(**dict(case,sensitive=True))
+        self.assertFalse(self.api.get_personal_context(**self.query,case_topic='出行')['items'])
+        with self.assertRaises(ValueError):
+            self.api.get_personal_context(**dict(self.query,authorized_domains=[],case_topic='出行'))
+
     def test_modules(self):
         api = self.api
         self.assertFalse(api.list_guidance()['invalid'])
