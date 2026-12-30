@@ -47,4 +47,4 @@ save_memory 只保存有授权的长期信息。纠错使用 memory_id、version
 问“明天去面试，参考出行案例，路上要注意什么？”时，只引用相关片段。可以说“把这条的出行主题改成交通拥堵”或“停用这个案例”。长期保存不自动过期，沿用现有备份和撤销机制。当前不做跨案例自动统计或规律更新。
 
 - 保存使用 `save_memory`，以 `experience` 和 `source=user` 保存原述，自动添加 `personal-case` 标记。每条 1–16 个 `case_fragments`，每段 1–8 个 `topics`。用户确认原述不表示认可 `ai_view`。
-- 查询使用 `get_personal_context` 的授权 `memory` 域。`case_topic` 精确匹配，返回 `partial_case=true` 的有效片段。近义词不会自动匹配。全量查询用 `tag=personal-case` 和 `status=confirmed`，可加 `query`，按需翻页。更正前读取完整记录，按 ID 和版本全量更新，不用片段覆盖原记录。
+- 查询使用 `get_personal_context` 的授权 `memory` 域。`case_topic` 按主题或经历关键词匹配，多个词用空格分隔，命中任一词即可，返回 `partial_case=true` 的有效片段。近义词不会自动匹配。全量查询用 `tag=personal-case` 和 `status=confirmed`，可加 `query`，按需翻页。更正前读取完整记录，按 ID 和版本全量更新，不用片段覆盖原记录。

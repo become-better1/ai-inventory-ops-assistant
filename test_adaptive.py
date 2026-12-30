@@ -46,6 +46,10 @@ class AdaptiveChecks(unittest.TestCase):
             self.assertNotIn('content',row['details'])
             self.assertTrue(row['details']['partial_case'])
         self.assertFalse(api.get_personal_context(**self.query,case_topic='出')['items'])
+        for opts in (dict(query='面试 打车'), dict(case_topic='打车'),dict(case_topic='出行安排')):
+            hit, = api.get_personal_context(**self.query, **opts)['items']
+            self.assertEqual(hit['details']['case_fragments'],case['case_fragments'][:1])
+        self.assertFalse(api.get_personal_context(**self.query,case_topic='预留')['items'])
 
     def test_case_corrections(self):
         case = self.case()

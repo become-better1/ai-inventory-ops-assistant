@@ -2,6 +2,7 @@
 from contextlib import closing
 import json
 import os
+import re
 from typing import Literal
 from pydantic import Field
 
@@ -40,7 +41,7 @@ class Context(Page):
     sensitive_confirmed: bool = False
     query: Text | None = None
     tag: Text | None = None
-    case_topic: Text | None = Field(default=None, description='精确匹配个人案例主题，仅返回相关片段，不可用于全量更新')
+    case_topic: Text | None = Field(default=None, description='匹配个人案例主题，可传地点或多个关键词，仅返回相关片段，不可用于全量更新')
     status: Status | None = None
     updated_since: Day | None = None
     topic: Text | None = None
@@ -114,8 +115,27 @@ SOURCES = {
 }
 
 
+def matching_fragments(fragments, search):
+    # Match only topics and observations. An AI interpretation is not evidence.
+    terms = [w for w in re.split(r'[\s,，、;；|/]+', search.casefold()) if len(w) >= 2]
+    for part in fragments:
+        topics = [t.casefold() for t in part['topics']]
+        fields = topics + [part['observation'].casefold()]
+        if search.strip().casefold() in topics or any(
+            word in field for word in terms for field in fields
+        ) or any(len(t) >= 2 and t in search.casefold() for t in topics):
+            yield part
+
+
 def context_rows(c, req, *, refs=(), entry=False):
     queries, args = [], []
+    # Keep explicit full-record and tag lookups literal. Match before pagination.
+    search = req.case_topic or (req.query if not entry and not req.tag else None)
+    if search and 'memory' in req.domains:
+        def case_hit(payload):
+            parts = json.loads(payload).get('case_fragments', []) if payload else []
+            return int(any(matching_fragments(parts, search)))
+        c.create_function('case_hit', 1, case_hit, deterministic=True)
     for domain in dict.fromkeys(req.domains):
         if (req.tag or req.status or req.case_topic) and domain != 'memory':
             continue
@@ -152,10 +172,7 @@ def context_rows(c, req, *, refs=(), entry=False):
             else:
                 sql += " AND status IN ('confirmed','pending')"
             if req.case_topic:
-                sql += """ AND kind='experience' AND status='confirmed' AND EXISTS (
-                    SELECT 1 FROM json_each(payload,'$.case_fragments') AS f,
-                    json_each(f.value,'$.topics') AS t WHERE t.value=?)"""
-                args.append(req.case_topic)
+                sql += " AND kind='experience' AND status='confirmed' AND case_hit(payload)=1"
             if req.tag:
                 sql += " AND EXISTS (SELECT 1 FROM json_each(payload,'$.tags') WHERE value=?)"
                 args.append(req.tag)
@@ -168,7 +185,13 @@ def context_rows(c, req, *, refs=(), entry=False):
     sql = 'SELECT * FROM (' + ' UNION ALL '.join(queries) + ') WHERE updated_at>=?'
     args.append(req.updated_since or '')
     if req.query:
-        sql += ' AND instr(lower(details),lower(?))>0'
+        if search and 'memory' in req.domains:
+            sql += """ AND CASE WHEN domain='memory' AND
+                      json_type(json_extract(details,'$.payload'),'$.case_fragments')='array'
+                      THEN json_extract(details,'$.status')='confirmed' AND case_hit(json_extract(details,'$.payload'))=1
+                      ELSE instr(lower(details),lower(?))>0 END"""
+        else:
+            sql += ' AND instr(lower(details),lower(?))>0'
         args.append(req.query)
     sql += ' ORDER BY updated_at DESC,domain,id LIMIT ? OFFSET ?'
     rows = []
@@ -180,10 +203,11 @@ def context_rows(c, req, *, refs=(), entry=False):
         if entry and item['domain'] == 'practice':
             details = {k:details[k] for k in ('goal_id','day','level','effect','disputed') if k in details}
         if item['domain'] == 'memory':
-            if req.case_topic:
-                details = dict(partial_case=True, kind=details['kind'], status=details['status'],
-                               case_fragments=[fragment for fragment in details['case_fragments']
-                                               if req.case_topic in fragment['topics']])
+            if search and details.get('case_fragments'):
+                parts = list(matching_fragments(details['case_fragments'], search))
+                if parts or req.case_topic:
+                    details = dict(partial_case=True, kind=details['kind'], status=details['status'],
+                                   case_fragments=parts)
             if 'association' in details:
                 details['evidence_state'] = evidence_state(Association(**details['association']))
             item['category'] = details['kind'] if details['status'] == 'confirmed' else details['status']

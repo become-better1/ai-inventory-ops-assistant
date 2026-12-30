@@ -146,7 +146,7 @@ LABELS = {
     ],
     "get_personal_context": [
         "入口",
-        "用户说“结合我以往情况分析”“我之前对这事怎么看”等需参考个人背景、偏好与过往经历时调用。为个人出行、活动安排等具体问题给建议时，若相关经历有帮助且已授权，先查 memory 个人案例（如出行）。case_topic 精确匹配主题片段，查完整案例用 tag=personal-case、status=confirmed 和关键词 query。",
+        "用户说“结合我以往情况分析”“我之前对这事怎么看”等需参考个人背景、偏好与过往经历时调用。为个人出行、活动安排等具体问题给建议时，若相关经历有帮助且已授权，先查 memory 个人案例（如出行）。case_topic 传地点或相关主题词，多个词用空格分隔，只返回相关片段，查完整案例用 tag=personal-case、status=confirmed 和关键词 query。",
     ],
     "save_memory": ["重要修改", "用户要求保存案例时先加载 memory 指导，使用 kind=experience、source=user，content 保留用户原述，case_fragments 分主题记录经历、用户观点和 AI 推测。用户说“记住我偏好安静的学习环境”或要求更正已存个人长期画像时调用。"],
     "record_reflection": [
