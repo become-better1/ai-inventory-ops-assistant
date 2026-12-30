@@ -340,7 +340,7 @@ class Entry:
             for module in modules.values():
                 module["body"] = module["body"].split("## 案例")[0].strip()
                 module["detail"] = "method"
-        return dict(
+        result = dict(
             modules=list(modules.values()),
             reported_facts=req.user_facts,
             user_needs=req.user_needs,
@@ -367,6 +367,13 @@ class Entry:
             ],
             partial=bool(gaps or pages or requested - allowed or "deferred" in statuses.values()),
         )
+
+        if req.intent == "review" and "review" in modules:
+            result["constraints"].append(
+                "本轮复盘方法已返回，不要用 get_guidance 重读这些模块。"
+                "仅补读缺失模块或确需的案例，个人记录仍需另行核实。"
+            )
+        return result
 
     @staticmethod
     def add_rows(req, domain, rows, facts, statuses, pages, budget):

@@ -141,8 +141,8 @@ LABELS = {
     ],
     "list_guidance": ["专业查询", "用户话题超出常见已知模块名，或需确认某领域有哪些可用指导模块时调用。"],
     "get_guidance": [
-        "入口",
-        "给建议或做个人分析前先按场景加载对应模块：冲动消费/想买纠结加载 impulse、purchase；问“现在该做什么”、作息拖延等行为场景加载 behavior（涉及旧记忆中的流程或习惯须再查当前有效流程核实）；个人分析、阶段复盘与成长规划加载 review、growth；沉淀长期记忆或处理反馈提醒加载 memory、reflection。",
+        "专业查询",
+        "仅在统一入口不可用、缺少模块或确需案例时补读。已返回的方法足够复盘时不要重读。按需选择：冲动消费/想买纠结加载 impulse、purchase；问“现在该做什么”、作息拖延等行为场景加载 behavior（涉及旧记忆中的流程或习惯须再查当前有效流程核实）；个人分析、阶段复盘与成长规划加载 review、growth；沉淀长期记忆或处理反馈提醒加载 memory、reflection。",
     ],
     "get_personal_context": [
         "入口",
@@ -155,6 +155,6 @@ LABELS = {
     ],
 }
 LABELS.update({
-    "get_life_guidance": ["入口", "结合个人背景的分析优先；不代替简单操作。"],
+    "get_life_guidance": ["入口", "复杂分析优先。晚睡复盘用 review，需行为指导时一并传 requested_guidance=[\"behavior\"]。已返回的方法无需再用 get_guidance 加载。"],
     "explain_trace": ["专业查询", "只按本会话单个凭据查询。"],
 })

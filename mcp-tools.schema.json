@@ -5227,7 +5227,7 @@
     },
     {
       "name": "get_guidance",
-      "description": "[入口] 给建议或做个人分析前先按场景加载对应模块：冲动消费/想买纠结加载 impulse、purchase；问“现在该做什么”、作息拖延等行为场景加载 behavior（涉及旧记忆中的流程或习惯须再查当前有效流程核实）；个人分析、阶段复盘与成长规划加载 review、growth；沉淀长期记忆或处理反馈提醒加载 memory、reflection。按依赖加载指导。known 只传当前上下文已有的完整正文哈希，分页读到 has_more=false。",
+      "description": "[专业查询] 仅在统一入口不可用、缺少模块或确需案例时补读。已返回的方法足够复盘时不要重读。按需选择：冲动消费/想买纠结加载 impulse、purchase；问“现在该做什么”、作息拖延等行为场景加载 behavior（涉及旧记忆中的流程或习惯须再查当前有效流程核实）；个人分析、阶段复盘与成长规划加载 review、growth；沉淀长期记忆或处理反馈提醒加载 memory、reflection。按依赖加载指导。known 只传当前上下文已有的完整正文哈希，分页读到 has_more=false。",
       "inputSchema": {
         "type": "object",
         "$defs": {
@@ -6077,7 +6077,7 @@
     },
     {
       "name": "get_life_guidance",
-      "description": "[入口] 结合个人背景的分析优先；不代替简单操作。复杂个人问题、消费判断和复盘先按意图读取指导与获准事实。未核实需用已授权专业查询补充。只读，不用于普通问答或简单记账。",
+      "description": "[入口] 复杂分析优先。晚睡复盘用 review，需行为指导时一并传 requested_guidance=[\"behavior\"]。已返回的方法无需再用 get_guidance 加载。复杂个人问题、消费判断和复盘先按意图读取指导与获准事实。未核实需用已授权专业查询补充。只读，不用于普通问答或简单记账。",
       "inputSchema": {
         "type": "object",
         "$defs": {

@@ -77,6 +77,30 @@ class EntryTests(unittest.TestCase):
             self.assertEqual(self.ask(**args)["domain_status"]["inventory"], "unavailable")
             self.assertEqual(mock.call_count, 2)
 
+    @patch.dict(os.environ, ASSISTANT_ENTRY_PROFILE="", LIFE_ENTRY="1")
+    def test_review_guidance_single_call(self):
+        async def run():
+            async with Client(create_server(self.path)) as client:
+                tools = {t.name: t.description for t in (await client.list_tools()).tools}
+                self.assertIn("不要重读", tools["get_guidance"])
+                self.assertIn("requested_guidance", tools["get_life_guidance"])
+                response = await client.call_tool("get_life_guidance", {"request": {
+                    "intent": "review", "requested_guidance": ["behavior", "review"],
+                    "domains": ["growth", "review"],
+                }})
+                data = response.structured_content["data"]
+                modules = data["modules"]
+                self.assertCountEqual([m["name"] for m in modules],
+                                      ["maslow", "fogg", "growth", "reflection", "review", "behavior"])
+                self.assertTrue(all(m["detail"] == "method" and m["body"] for m in modules))
+                self.assertIn("不要用 get_guidance 重读", "".join(data["constraints"]))
+                self.assertIn("get_growth_review", data["suggested_queries"])
+                # A deliberate full read must still work after a method-only response.
+                full = await client.call_tool("get_guidance", {"request": {"names": ["review"]}})
+                self.assertTrue(all(m.get("body") for m in full.structured_content["data"]["modules"]))
+
+        asyncio.run(run())
+
     def test_protocol(self):
         async def run():
             grants = [HOST]
