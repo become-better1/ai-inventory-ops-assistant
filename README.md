@@ -30,11 +30,13 @@
 
 [项目配置](openspec/config.yaml) · [正式规格](openspec/specs/) · [变更记录](openspec/changes/) · [协作说明](AGENTS.md)
 
-生活助手默认入口的[四阶段实施清单](openspec/changes/archive/2026-12-30-make-life-assistant-default-entry/tasks.md)已归档。相关规格包括[统一入口](openspec/specs/life-entry/spec.md)、[个人关联](openspec/specs/personal-associations/spec.md)、[主动介入](openspec/specs/life-intervention/spec.md)、[入口验收](openspec/specs/entry-assurance/spec.md)、[工具调用](openspec/specs/mcp-interface/spec.md)。真实客户端的待验收项见[发布验收记录](docs/verification.md)。
+生活助手默认入口的[四阶段实施清单](openspec/changes/archive/2026-12-30-make-life-assistant-default-entry/tasks.md)已归档。相关规格包括[统一入口](openspec/specs/life-entry/spec.md)、[个人关联](openspec/specs/personal-associations/spec.md)、[主动介入](openspec/specs/life-intervention/spec.md)、[入口验收](openspec/specs/entry-assurance/spec.md)、[工具调用](openspec/specs/mcp-interface/spec.md)。真实客户端抽测及证据限制见[发布验收记录](docs/verification.md)。
 
 正式规格记录当前关键行为，每份列出对应的测试模块。库存、订单、退货、消费汇总与房间归类共用写入保护；行为计划先在隔离副本预览，再确认执行。修改前对照相关规格和测试，完成后运行 `openspec validate --all --strict`。
 
-## 默认入口与真实对话验收
+## 选择 MCP 后自然对话
+
+日常使用时，先在 ChatGPT 里选择 **AI 个人生活助手**，再直接提问，例如“根据已存目标和最近记录，要降难度吗？”无需指定工具名。验收关注助手能否选对工具、核实必要记录并遵守写入限制。普通聊天能否自动选中应用仅作优化观察。详见[日常验收标准](docs/life-entry.md#日常验收)和[个人账号抽测](docs/verification.md#个人账号抽测)。
 
 ChatGPT 管理连续对话，Python 按授权核实长期记录。复杂问题可通过 `get_life_guidance` 加载相关指导，简单记账仍直达原工具。共享隧道无法可靠绑定会话时，统一入口只提供通用方法，个人记录由已有授权工具查询。详见[客户端配置与验收手册](docs/entry.md)。
 
