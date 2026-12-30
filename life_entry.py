@@ -368,6 +368,16 @@ class Entry:
             partial=bool(gaps or pages or requested - allowed or "deferred" in statuses.values()),
         )
 
+        # A shared tunnel returns methods only. Suggest the independently
+        # authorized lookup without reading any history in this request.
+        if (not grant and level != "P0" and "memory" in purpose
+                and (req.authorized_domains is None or "memory" in req.authorized_domains)):
+            result["constraints"].append(
+                "这里仅返回方法，不代表没有个人案例。为具体个人情境给建议时，若过往经历可能改变方案，"
+                "在用户允许且已获独立授权时，先调用 get_personal_context 查询 memory。"
+                "case_topic 用可跨活动的主题（如出行、准备），未命中可用具体地点或事物名再查。"
+                "仅将相关经历应用于当前建议，区分实际结果和未验证设想。用户拒绝时跳过。"
+            )
         if req.intent == "review" and "review" in modules:
             result["constraints"].append(
                 "本轮复盘方法已返回，不要用 get_guidance 重读这些模块。"

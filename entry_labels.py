@@ -146,15 +146,15 @@ LABELS = {
     ],
     "get_personal_context": [
         "入口",
-        "用户说“结合我以往情况分析”“我之前对这事怎么看”等需参考个人背景、偏好与过往经历时调用。个人案例查 memory。case_topic 精确匹配主题片段，查完整案例用 tag=personal-case、status=confirmed 和关键词 query。",
+        "用户说“结合我以往情况分析”“我之前对这事怎么看”等需参考个人背景、偏好与过往经历时调用。为个人出行、活动安排等具体问题给建议时，若相关经历有帮助且已授权，先查 memory 个人案例（如出行）。case_topic 精确匹配主题片段，查完整案例用 tag=personal-case、status=confirmed 和关键词 query。",
     ],
-    "save_memory": ["重要修改", "用户要求保存案例时用 experience，content 保留用户原述，case_fragments 分主题记录经历、用户观点和 AI 推测。用户说“记住我偏好安静的学习环境”或要求更正已存个人长期画像时调用。"],
+    "save_memory": ["重要修改", "用户要求保存案例时先加载 memory 指导，使用 kind=experience、source=user，content 保留用户原述，case_fragments 分主题记录经历、用户观点和 AI 推测。用户说“记住我偏好安静的学习环境”或要求更正已存个人长期画像时调用。"],
     "record_reflection": [
         "简单操作",
         "用户说“今天这样拆解很管用，记一下”或明确表达以后调整提醒方式并同意记录时调用。",
     ],
 }
 LABELS.update({
-    "get_life_guidance": ["入口", "复杂分析优先。晚睡复盘用 review，需行为指导时一并传 requested_guidance=[\"behavior\"]。已返回的方法无需再用 get_guidance 加载。"],
+    "get_life_guidance": ["入口", "复杂分析优先。此工具不保证返回个人案例，需要时另用 get_personal_context 查询。晚睡复盘用 review，需行为指导时一并传 requested_guidance=[\"behavior\"]。已返回的方法无需再用 get_guidance 加载。"],
     "explain_trace": ["专业查询", "只按本会话单个凭据查询。"],
 })

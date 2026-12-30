@@ -25,6 +25,18 @@ class EntryTests(unittest.TestCase):
     def ask(self, grant=HOST, **kwargs):
         return self.entry.query(Request(**dict({"intent": "analyze_personal_problem"}, **kwargs)), grant)
 
+    def test_method_only_case_lookup_hint(self):
+        def hint(**args):
+            result = self.ask(grant=None, **args)
+            self.assertFalse(result["verified_facts"])
+            return "case_topic" in "".join(result.get("constraints", []))
+
+        self.assertTrue(hint(intent="behavior"))
+        self.assertFalse(hint(intent="behavior", authorized_domains=["behavior"]))
+        self.assertFalse(hint(intent="listen"))
+        self.assertFalse(hint(intent="general"))
+        self.assertFalse(hint(intent="review", current_preference="listen"))
+
     def test_four_turns(self):
         for i, fact in enumerate(["晚到", "晚睡", "已经放下手机", "不确定是否焦虑"]):
             out = self.ask(user_facts=[fact], hypotheses=["可能焦虑"] if i == 3 else [], domains=["growth"])
