@@ -6,9 +6,10 @@
 
 启动时 MCP 提供 core。对话中模型先按场景选择领域模块，再随依赖取理论与方法。L1 至 L3 表示内容复杂度。普通入库不需要成长理论。修改 core 后需重启并刷新连接。
 
-例如用户说“连续一周按时放下手机，但还是很晚睡”，先读 get_growth_goal 和 get_growth_review，再用 get_guidance 加载 review。它会带上 growth、maslow、fogg 和 reflection，依赖只返回一次。将放手机的完成情况、睡眠变化、焦虑假设分开说明。用户不想继续时尊重选择。
+例如用户说“连续一周按时放下手机，但还是很晚睡”，优先调用 `get_life_guidance`，使用 `intent="review"`，需要行为指导时同时传入 `requested_guidance=["behavior"]`。本轮返回的 `method` 已能支持普通复盘。若判断依赖已存目标或实践记录，按需通过 `get_growth_goal`、`get_growth_review` 核实。它们返回的 `recommended_guidance` 只是提示，已有方法足够时无需重读。将放手机的完成情况、睡眠变化、焦虑假设分开说明。用户不想继续时尊重选择。
 
 - list_guidance 支持 domain 筛选。模块源是 instructions/*.md，头部使用 JSON 形式的 YAML，文件名与 name 一致，修改语义应提升整数 version。发布前检查 invalid 和模块清单。
+- 仅在统一入口不可用、缺少模块或确需案例时用 `get_guidance` 补读。方法节选不能作为已读全文传入 `known`。详见[真实对话验收](verification.md#复盘指导去重)。
 - get_guidance 的 detail 可取 summary、method 或 full。分页按 offset 和 limit 读取。仅当当前上下文仍有完整正文时，才把 name 到 revision 的映射传入 known。上下文压缩后重新获取。
 - recommended_guidance 是建议。关键写入在提交前检查核心和相关依赖，将内容哈希随 operation_id 存进 guidance_usage。缺失或循环会回滚。审计只说明服务端当时解析了哪个版本，无法证明模型已阅读或执行。
 
