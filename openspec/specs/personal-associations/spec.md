@@ -4,7 +4,7 @@
 
 帮助用户在成长、行为和消费等领域逐渐积累可修正的个人经验。区分通用线索、个人观察和明确偏好，防止重复推测或临时例外被当成长期事实。
 
-回归入口：`python -m unittest test_life_associations`。
+回归入口：`python -m unittest test_life_associations test_adaptive test_mcp.MCPChecks.test_case_fragment_roundtrip`。
 
 ## Requirements
 
@@ -48,3 +48,22 @@
 #### Scenario: 没有反对
 - **WHEN** 用户没有评价一次简短回答
 - **THEN** 不得视为确认、形成长期指令或扩大权限
+
+### Requirement: 多主题个人案例
+系统 SHALL 在用户授权保存案例后长期保存事件原述，自动拆分主题片段，分别标记用户观点和 AI 解释，不强制评价成败。
+
+#### Scenario: 保存一次多主题经历
+- **WHEN** 用户明确要求保存包含出行和活动准备的经历
+- **THEN** 一次写入一条案例，片段可以有多个主题，未表达的个人观点留空，AI 推测不得当作用户观点
+
+#### Scenario: 仅整理草稿
+- **WHEN** 用户只要求整理或明确要求不保存
+- **THEN** 不写入长期记忆
+
+#### Scenario: 跨场景查询
+- **WHEN** 为面试出行检索出行主题
+- **THEN** 返回其他场景中匹配的有效片段，不返回无关片段，不自动推广为因果规律
+
+#### Scenario: 调整和停用
+- **WHEN** 用户指定更正主题或停用案例
+- **THEN** 通过最新版本更新完整案例，旧主题或停用记录不再出现在对应的有效主题查询中
