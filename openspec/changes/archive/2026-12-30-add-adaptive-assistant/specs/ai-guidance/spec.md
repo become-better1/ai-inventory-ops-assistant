@@ -1,6 +1,6 @@
 # ai-guidance Delta
 ## Purpose
-按需指导
+按当前问题加载所需的指导模块及其依赖，避免重复返回相同内容。关键写入记录指导版本，指导不可用时回滚对应操作，其他独立查询仍可继续。
 ## ADDED Requirements
 ### Requirement: 按需指导
 系统 SHALL 按依赖去重加载模块并记录关键操作所用版本。

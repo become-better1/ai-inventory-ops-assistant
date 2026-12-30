@@ -34,6 +34,8 @@
 
 [项目配置](openspec/config.yaml) · [正式规格](openspec/specs/) · [变更记录](openspec/changes/) · [协作说明](AGENTS.md)
 
+[自适应助手](openspec/changes/archive/2026-12-30-add-adaptive-assistant/tasks.md)的正式规格包括[按需指导](openspec/specs/ai-guidance/spec.md)、[个人上下文与授权](openspec/specs/personal-context/spec.md)和[反馈复盘](openspec/specs/adaptive-reflection/spec.md)。[服务职责重构](openspec/changes/archive/2026-12-30-refactor-service-boundaries/tasks.md)将事务与消费汇总拆分到独立模块，保留原有接口与数据结构。
+
 个人案例的[变更记录](openspec/changes/archive/2026-12-30-add-personal-cases/tasks.md)已归档。保存、跨场景查询和停用的行为见[个人关联正式规格](openspec/specs/personal-associations/spec.md#requirement-多主题个人案例)。
 
 生活助手默认入口的[四阶段实施清单](openspec/changes/archive/2026-12-30-make-life-assistant-default-entry/tasks.md)已归档。相关规格包括[统一入口](openspec/specs/life-entry/spec.md)、[个人关联](openspec/specs/personal-associations/spec.md)、[主动介入](openspec/specs/life-intervention/spec.md)、[入口验收](openspec/specs/entry-assurance/spec.md)、[工具调用](openspec/specs/mcp-interface/spec.md)。真实客户端抽测及证据限制见[发布验收记录](docs/verification.md)。
