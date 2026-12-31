@@ -1,5 +1,13 @@
 # 验证记录
 
+## 案例主题列表验收与发布
+
+2026-12-31 发布 [8e4c21a](https://github.com/become-better1/ai-inventory-ops-assistant/commit/8e4c21adac7b7e3c5b9553fb068a199b539685ee)。259 项单元测试、22 项 OpenSpec 校验和 [GitHub CI](https://github.com/become-better1/ai-inventory-ops-assistant/actions/runs/52877689964) 通过。
+
+- 测试版刷新工具后，在 ChatGPT 临时对话中只选择测试版，发送“查看我的案例”。01:21:56 UTC 仅调用一次 `search_cases`，回答列出 6 个虚构主题，没有摘要、正文或片段。
+- 正式版发布前已备份并校验，未迁移数据库。健康和就绪检查通过，备份定时器正常。服务器只读调用已部署的查询方法，确认跨页无重复，返回字段仅有 `topics` 和 `has_more`。
+- 正式版 ChatGPT 登录失效，未完成工具刷新和客户端复测。旧客户端若仍要求提供 keywords，需刷新工具。手机端表现未验证。
+
 ## 个人案例验收与发布
 
 2026-12-30 发布 [e9044f8](https://github.com/become-better1/ai-inventory-ops-assistant/commit/e9044f8130c3f31bbcc0bc0a43d955a2ed3a104c)。[GitHub CI](https://github.com/become-better1/ai-inventory-ops-assistant/actions/runs/52724607519) 通过。使用方法见[个人案例](adaptive.md#个人案例)。
