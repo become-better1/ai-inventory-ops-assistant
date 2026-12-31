@@ -51,6 +51,22 @@ class MCPChecks(unittest.IsolatedAsyncioTestCase):
         found = await self.call('search_cases', authorized=True, **lookup)
         self.assertEqual(found['data']['matches'], [dict(id=row['id'], fragments=[part])])
 
+    async def test_case_topics_only(self):
+        lookup = dict(purpose='查看我的案例', authorized=True, limit=1)
+        for i, (topics, status, sensitive) in enumerate([
+                (['出行','准备'], 'confirmed', False), (['准备'], 'confirmed', False),
+                (['隐藏'], 'confirmed', True), (['旧主题'], 'expired', False)]):
+            saved = await self.call('save_memory', request_key=f'topic{i}', kind='experience',
+                scope='活动', content='案例原文', source='user', authorized=True,
+                confirmed=True, status=status, sensitive=sensitive,
+                case_fragments=[dict(topics=topics, observation='私人经历')])
+            self.assertTrue(saved['ok'], saved)
+        for offset, topics, more in [(0,['准备'],True),(1,['出行'],False),(2,[],False)]:
+            response = await self.call('search_cases', offset=offset, **lookup)
+            self.assertEqual(response['data'], dict(topics=topics, has_more=more))
+        denied = await self.call('search_cases', purpose='查看主题', authorized=False)
+        self.assertFalse(denied['ok'])
+
     async def buy(self):
         result=await self.call('record_purchase',request_key='buy',name='鼠标',
             quantity=2,total_amount_minor=40000,currency='CNY')

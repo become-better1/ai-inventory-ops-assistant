@@ -5159,13 +5159,26 @@
     },
     {
       "name": "search_cases",
-      "description": "[专业查询] 用户问个人建议、出行安排、收纳或复盘时，若类似经历可能影响选择，先用本工具按地点、物品、行为查相关案例。只参考相关片段，区分用户观点与 AI 推测。仅在已有记忆读取授权下检索最多三条有效、非敏感的经历。只读，拒绝参考时不调用。",
+      "description": "[专业查询] 用户说“查看我的案例”“查询个人案例”或想看有哪些主题时，调用 search_cases 省略 keywords，按 offset 分页，只列去重主题名，不猜关键词，不展示摘要、正文或片段。用户问个人建议、出行安排、收纳或复盘时，若类似经历可能影响选择，先用本工具按地点、物品、行为查相关案例。只参考相关片段，区分用户观点与 AI 推测。仅在已有记忆读取授权下无关键词时分页列出主题，有关键词时每页检索最多三条有效、非敏感的经历。只读，拒绝参考时不调用。",
       "inputSchema": {
         "type": "object",
         "$defs": {
           "CaseSearch": {
             "additionalProperties": false,
             "properties": {
+              "limit": {
+                "default": 10,
+                "maximum": 50,
+                "minimum": 1,
+                "title": "Limit",
+                "type": "integer"
+              },
+              "offset": {
+                "default": 0,
+                "minimum": 0,
+                "title": "Offset",
+                "type": "integer"
+              },
               "purpose": {
                 "maxLength": 2000,
                 "minLength": 1,
@@ -5174,12 +5187,20 @@
                 "type": "string"
               },
               "keywords": {
-                "description": "主题、地点、物品等具体关键词，空格分隔",
-                "maxLength": 2000,
-                "minLength": 1,
-                "pattern": "\\S",
-                "title": "Keywords",
-                "type": "string"
+                "anyOf": [
+                  {
+                    "maxLength": 160,
+                    "minLength": 1,
+                    "pattern": "\\S",
+                    "type": "string"
+                  },
+                  {
+                    "type": "null"
+                  }
+                ],
+                "default": null,
+                "description": "查看我的案例或列主题时省略，不猜词。仅检索指定经历时填具体关键词，空格分隔。",
+                "title": "Keywords"
               },
               "authorized": {
                 "description": "仅在当前用户已允许参考个人案例时为 true",
@@ -5189,7 +5210,6 @@
             },
             "required": [
               "purpose",
-              "keywords",
               "authorized"
             ],
             "title": "CaseSearch",

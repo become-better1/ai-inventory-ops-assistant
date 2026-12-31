@@ -54,9 +54,9 @@ class Write(Strict):
     evidence: list[Text] = Field(default_factory=list, max_length=16)
 
 
-class CaseSearch(Strict):
+class CaseSearch(Page):
     purpose: Text
-    keywords: Text = Field(max_length=160, description='主题、地点、物品等具体关键词，空格分隔')
+    keywords: Text | None = Field(default=None, max_length=160, description='查看我的案例或列主题时省略，不猜词。仅检索指定经历时填具体关键词，空格分隔。')
     authorized: bool = Field(description='仅在当前用户已允许参考个人案例时为 true')
 
 
@@ -100,7 +100,7 @@ class Reflection(Write):
 MODELS = dict(search_cases=CaseSearch, list_guidance=Index, get_guidance=Load, get_personal_context=Context,
               save_memory=Memory, record_reflection=Reflection)
 DESCRIPTIONS = {
-    'search_cases': ('仅在已有记忆读取授权下检索最多三条有效、非敏感的经历。只读，拒绝参考时不调用。', True),
+    'search_cases': ('仅在已有记忆读取授权下无关键词时分页列出主题，有关键词时每页检索最多三条有效、非敏感的经历。只读，拒绝参考时不调用。', True),
     'list_guidance': ('按领域发现指导模块与版本，invalid 表示不可用。', True),
     'get_guidance': ('按依赖加载指导。known 只传当前上下文已有的完整正文哈希，分页读到 has_more=false。', True),
     'get_personal_context': ('按目的读取获准领域。授权来自用户，禁止自行扩大。敏感内容另需确认。topic 查同主题反馈。', True),
@@ -234,13 +234,36 @@ class AdaptiveOperations:
     def get_guidance(self, **kwargs):
         return guidance.resolve(**Load(**kwargs).model_dump())
 
+    @staticmethod
+    def _check_domains(req):
+        ceiling = os.getenv('ASSISTANT_CONTEXT_DOMAINS')
+        granted = set(req.authorized_domains)
+        if ceiling is not None:
+            granted.intersection_update(d.strip() for d in ceiling.split(','))
+        if not set(req.domains) <= granted:
+            raise ValueError('Missing domain authorization')
+
     def search_cases(self, **kwargs):
         req = CaseSearch(**kwargs)
         if not req.authorized:
             raise ValueError('Missing case authorization')
+        if req.keywords is None:
+            self._check_domains(Context(purpose=req.purpose, domains=['memory'],
+                                                       authorized_domains=['memory']))
+            with closing(connect(self.path)) as c:
+                rows = c.execute("""
+                    SELECT DISTINCT trim(t.value) AS topic
+                    FROM memories AS m, json_each(m.payload, '$.case_fragments') AS f,
+                         json_each(f.value, '$.topics') AS t
+                    WHERE m.is_void=0 AND m.sensitive=0 AND m.status='confirmed'
+                      AND m.kind='experience' AND trim(t.value)!=''
+                      AND EXISTS (SELECT 1 FROM json_each(m.payload, '$.tags') WHERE value='personal-case')
+                    ORDER BY topic LIMIT ? OFFSET ?
+                """, (req.limit + 1, req.offset)).fetchall()
+            return dict(topics=[r[0] for r in rows[:req.limit]], has_more=len(rows)>req.limit)
         result = self.get_personal_context(
             purpose=req.purpose, domains=['memory'], authorized_domains=['memory'],
-            case_topic=req.keywords, limit=3)
+            case_topic=req.keywords, limit=min(req.limit, 3), offset=req.offset)
         return dict(matches=[dict(id=row['id'], fragments=row['details']['case_fragments'])
                              for row in result['items']], has_more=result['has_more'])
 
@@ -248,12 +271,7 @@ class AdaptiveOperations:
         req = Context(**kwargs)
         if req.case_topic and (req.query or req.topic or req.status not in (None, 'confirmed')):
             raise ValueError('主题片段查询不能混用全文、反思或非有效状态筛选')
-        ceiling = os.getenv('ASSISTANT_CONTEXT_DOMAINS')
-        granted = set(req.authorized_domains)
-        if ceiling is not None:
-            granted.intersection_update(d.strip() for d in ceiling.split(','))
-        if not set(req.domains) <= granted:
-            raise ValueError('Missing domain authorization')
+        self._check_domains(req)
         with closing(connect(self.path)) as c:
             rows = context_rows(c, req)
         return dict(items=rows[:req.limit], has_more=len(rows)>req.limit)

@@ -611,7 +611,7 @@ class AuditedServer(MCPServer):
                         else "direct"
                     )
                 elif logged_tool == "search_cases":
-                    context_domains = ["memory"] if payload.get("matches") else []
+                    context_domains = ["memory"] if payload.get("matches") or payload.get("topics") else []
                 elif logged_tool == "get_personal_context":
                     context_domains = sorted({item["domain"] for item in payload["items"]})
             except Exception:
