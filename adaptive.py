@@ -272,6 +272,9 @@ class AdaptiveOperations:
         if req.case_topic and (req.query or req.topic or req.status not in (None, 'confirmed')):
             raise ValueError('主题片段查询不能混用全文、反思或非有效状态筛选')
         self._check_domains(req)
+        if req.tag == "health-daily":
+            import health_daily
+            return health_daily.read(self.path, req)
         if req.tag == "screen-time":
             import screen_time
             return screen_time.read(self.path, req)

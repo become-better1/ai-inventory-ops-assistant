@@ -5,7 +5,7 @@
   "level": "L3",
   "summary": "持续成长目标",
   "description": "持续成长目标时加载",
-  "version": 3,
+  "version": 4,
   "related_domains": ["behavior"],
   "dependencies": [
     "maslow",
@@ -23,3 +23,4 @@
 ## 案例
 正例：图书馆晚到与晚睡循环，先试刷牙后把手机放远。反例：强制提前两小时起床。验收：用户接受一个行动，有最小版本和效果观察方式。
 屏幕时间相关问题在用户明确同意读取后使用 get_personal_context，domains 和 authorized_domains 均为 ["memory"]，tag="screen-time"，sensitive_confirmed=true。单日 query 用 YYYY-MM-DD，近期省略 query。按设备区分官方分钟与前台估算秒数，缺测不计零。 用于目标难度调整，不能据此自动判定达成。
+仅当用户明确允许读取健康摘要且与问题相关时，用 get_personal_context，domains 和 authorized_domains 均为 ["memory"]，tag="health-daily"，sensitive_confirmed=true。单日 query 用 YYYY-MM-DD。睡眠分钟按醒来日，步数和步行跑步米数按活动日，缺测不计零。仅作调整行动难度的参考，不自动写入或判定达成。

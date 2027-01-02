@@ -103,6 +103,43 @@ class MCPChecks(unittest.IsolatedAsyncioTestCase):
         result = await self.call('get_personal_context',**req)
         self.assertEqual(len(result['data']['items']),1)
 
+    async def test_health_scope(self):
+        import health_daily as h
+        req = dict(purpose='授权复盘', domains=['memory'], authorized_domains=['memory'],
+                   tag='health-daily', sensitive_confirmed=True)
+        row = dict(day='2025-05-01',sleep_minutes=400,steps=0,distance_m=None)
+        self.assertEqual(h.ingest(self.path,[row]),1)
+        self.assertEqual(h.ingest(self.path,[row]),0)
+        for change in (dict(sensitive_confirmed=False),dict(authorized_domains=[]),
+                       dict(domains=['growth'],authorized_domains=['growth']),dict(query='sleep')):
+            result = await self.call('get_personal_context',**dict(req,**change))
+            self.assertFalse(result['ok'])
+        for tag in ['screen-time', 'personal-case', None]:
+            res = await self.call('get_personal_context',**dict(req,tag=tag))
+            self.assertEqual(res['data']['items'],[])
+        res = await self.call('get_personal_context',**req,query=row['day'])
+        self.assertEqual(res['data']['items'][0]['details'],row)
+        self.assertFalse(res['data']['items'][0]['partial_day'])
+        self.assertEqual(h.ingest(self.path,[dict(row,distance_m=1)]),1)
+        with self.assertRaises(ValueError):
+            h.restore(self.path,row['day'],1,1)
+        h.restore(self.path,row['day'],1,2)
+        self.assertEqual((await self.call('get_personal_context',**req))['data']['items'][0]['version'],3)
+
+    async def test_health_batch_rollback(self):
+        import health_daily as h
+        row = dict(day='2025-01-01',steps=100,distance_m=75,sleep_minutes=300)
+        h.ingest(self.path,[row])
+        for bad in [dict(heart_rate=1),dict(route='x'),dict(steps=True),dict(steps=-1),
+                    dict(sleep_minutes=1441),dict(distance_m=None),dict(day='2025-02-30')]:
+            with self.assertRaises(ValueError):
+                h.ingest(self.path,[dict(row,day='2025-01-02'),dict(row,**bad)])
+        with self.assertRaises(ValueError):
+            h.ingest(self.path,[row,row])
+        result = await self.call('get_personal_context',purpose='授权核实',domains=['memory'],
+                                 authorized_domains=['memory'],tag='health-daily',sensitive_confirmed=True)
+        self.assertEqual([i['details'] for i in result['data']['items']],[row])
+
     async def buy(self):
         result=await self.call('record_purchase',request_key='buy',name='鼠标',
             quantity=2,total_amount_minor=40000,currency='CNY')

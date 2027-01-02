@@ -382,6 +382,10 @@ class Entry:
             result["constraints"].append(
                 "仅当涉及屏幕时间且用户明确同意时，另查 get_personal_context 的 memory，"
                 "tag=screen-time、sensitive_confirmed=true，单日 query 用 YYYY-MM-DD。数据缺失不推断。")
+        if req.intent in ("growth", "behavior", "review") and not req.constraints.skip_today:
+            result["constraints"].append(
+                "涉及睡眠或活动且用户单独允许读取健康摘要时，使用 get_personal_context 的 memory，"
+                "tag=health-daily、sensitive_confirmed=true。睡眠按醒来日，与前一晚屏幕记录分开核对。")
         if req.intent == "review" and "review" in modules:
             result["constraints"].append(
                 "本轮复盘方法已返回，不要用 get_guidance 重读这些模块。"
