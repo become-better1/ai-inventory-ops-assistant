@@ -1,5 +1,20 @@
 # 验证记录
 
+## 屏幕时间验收与发布
+
+2027-01-02 发布。功能提交 [b725bf2](https://github.com/become-better1/ai-inventory-ops-assistant/commit/b725bf2)，正式部署版本 [355f858](https://github.com/become-better1/ai-inventory-ops-assistant/commit/355f858f6242b966b66a43ba210691ecd7ddcc75)。[GitHub Actions](https://github.com/become-better1/ai-inventory-ops-assistant/actions/runs/53245982052) 在 Python 3.12 和 3.14 上通过。
+
+| 阶段 | 验证结果 |
+|---|---|
+| 数据对照 | Gemini 通过 MCP、Codex 通过本机 Python 得到相同汇总。两者共用解析器。另按设备对照苹果报告，Mac 样本接近，iPhone 样本存在少计，原因未确定。 |
+| 采集与质量 | Mac 独立项目 5 项测试通过，覆盖跨日与重叠、重复开始、切换空档、未知时长、读取异常和重试。官方分钟数来自人工核对，仅用于对应日期，未按比例修正其他日期。 |
+| 增量投递 | 手动运行同步脚本，两个日期、两台设备首次写入 4 条。强制重放新增 0 条，再次增量检查待发送 0 条。 |
+| 生活助手接入 | 正式版 MCP 直接调用可按授权读回分设备摘要，缺少明确确认时拒绝。核对成长、记忆与案例、行为、复盘四个指导模块均提供查询指引。未自动修改目标或案例。 |
+
+**发布检查**：生活助手 261 项单元测试、11 项本地检查、22 项 OpenSpec 严格校验通过。演示脚本原先在周末依赖当天日期，已固定为同一工作日并通过全部演示步骤。Workbench 首次连接超时，重建会话后确认旧版仍在运行，再继续发布。发布前已备份并校验主库，无业务库迁移。发布后版本号匹配，健康、就绪和备份定时器检查通过。
+
+**验证边界**：记录时 [Codex 本机定时任务](screen-time.md#自动同步)已启用，尚未验证首次无人值守触发。直接调用 MCP 不代表已完成手机端自然对话验收。视频对照实验尚未进行，无法认定浏览器播放导致少计，也不能据单日样本推断长期精度。
+
 ## 案例主题列表验收与发布
 
 2026-12-31 发布 [8e4c21a](https://github.com/become-better1/ai-inventory-ops-assistant/commit/8e4c21adac7b7e3c5b9553fb068a199b539685ee)。259 项单元测试、22 项 OpenSpec 校验和 [GitHub CI](https://github.com/become-better1/ai-inventory-ops-assistant/actions/runs/52877689964) 通过。
