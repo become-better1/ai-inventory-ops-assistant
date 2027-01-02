@@ -272,6 +272,9 @@ class AdaptiveOperations:
         if req.case_topic and (req.query or req.topic or req.status not in (None, 'confirmed')):
             raise ValueError('主题片段查询不能混用全文、反思或非有效状态筛选')
         self._check_domains(req)
+        if req.tag == "screen-time":
+            import screen_time
+            return screen_time.read(self.path, req)
         with closing(connect(self.path)) as c:
             rows = context_rows(c, req)
         return dict(items=rows[:req.limit], has_more=len(rows)>req.limit)

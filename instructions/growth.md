@@ -5,7 +5,7 @@
   "level": "L3",
   "summary": "持续成长目标",
   "description": "持续成长目标时加载",
-  "version": 2,
+  "version": 3,
   "related_domains": ["behavior"],
   "dependencies": [
     "maslow",
@@ -22,3 +22,4 @@
 复盘先 get_growth_review，按目标结合趋势与体验，区分行为、局部效果、整体影响。检查动机、能力、提示、现实阻力、资料缺口和假设反例，不评分或诊断。排除过时报告和已否定假设。决定单独记录，真正调整再调用 change_growth_goal。
 ## 案例
 正例：图书馆晚到与晚睡循环，先试刷牙后把手机放远。反例：强制提前两小时起床。验收：用户接受一个行动，有最小版本和效果观察方式。
+屏幕时间相关问题在用户明确同意读取后使用 get_personal_context，domains 和 authorized_domains 均为 ["memory"]，tag="screen-time"，sensitive_confirmed=true。单日 query 用 YYYY-MM-DD，近期省略 query。按设备区分官方分钟与前台估算秒数，缺测不计零。 用于目标难度调整，不能据此自动判定达成。

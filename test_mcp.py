@@ -67,6 +67,42 @@ class MCPChecks(unittest.IsolatedAsyncioTestCase):
         denied = await self.call('search_cases', purpose='查看主题', authorized=False)
         self.assertFalse(denied['ok'])
 
+    async def test_screen_summary_scope(self):
+        import screen_time as st
+        req = dict(purpose='复盘', domains=['memory'], authorized_domains=['memory'],
+                   tag='screen-time', sensitive_confirmed=True)
+        row = dict(day='2025-05-02',device='iphone',seconds=550,after_23=5,
+                   flags=['mismatch'],apple_minutes=15)
+        self.assertEqual(st.ingest(self.path,[row]),1)
+        self.assertEqual(st.ingest(self.path,[row]),0)
+        for bad in [dict(sensitive_confirmed=False),dict(authorized_domains=[]),
+                    dict(domains=['growth'],authorized_domains=['growth']),dict(query='text')]:
+            result = await self.call('get_personal_context',**{**req,**bad})
+            self.assertFalse(result['ok'])
+        self.assertEqual((await self.call('get_personal_context',**req))['data']['items'][0]['details'],row)
+        self.assertFalse((await self.call('get_personal_context',query='2025-05-03',**req))['data']['items'])
+        self.assertFalse((await self.call('get_personal_context',**dict(req,tag='personal-case')))['data']['items'])
+        st.ingest(self.path,[dict(row,seconds=570)])
+        with self.assertRaises(ValueError):
+            st.restore(self.path,row['day'],'iphone',1,1)
+        st.restore(self.path,row['day'],'iphone',1,2)
+        result = await self.call('get_personal_context',**req)
+        self.assertEqual(result['data']['items'][0]['version'],3)
+        self.assertEqual(result['data']['items'][0]['details'],row)
+
+    async def test_screen_invalid_batch(self):
+        import screen_time as st
+        row = dict(day='2025-05-02',device='mac',seconds=120,after_23=10,flags=[],apple_minutes=None)
+        st.ingest(self.path,[row])
+        for changes in [dict(url='private'),dict(flags=['private']),dict(seconds=0),
+                        dict(after_23=500),dict(flags=['missing'],seconds=None,after_23=None)]:
+            with self.assertRaises(ValueError):
+                st.ingest(self.path,[dict(row,device='iphone'),dict(row,**changes)])
+        req = dict(purpose='复盘',domains=['memory'],authorized_domains=['memory'],
+                   tag='screen-time',sensitive_confirmed=True)
+        result = await self.call('get_personal_context',**req)
+        self.assertEqual(len(result['data']['items']),1)
+
     async def buy(self):
         result=await self.call('record_purchase',request_key='buy',name='鼠标',
             quantity=2,total_amount_minor=40000,currency='CNY')

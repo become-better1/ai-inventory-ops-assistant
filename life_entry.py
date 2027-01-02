@@ -378,6 +378,10 @@ class Entry:
                 "keywords 用具体地点、物品或可跨活动的主题（如出行、准备），未命中可用具体地点或事物名再查。"
                 "仅将相关经历应用于当前建议，区分实际结果和未验证设想。用户拒绝时跳过。"
             )
+        if req.intent in ("growth", "behavior", "review") and not req.constraints.skip_today:
+            result["constraints"].append(
+                "仅当涉及屏幕时间且用户明确同意时，另查 get_personal_context 的 memory，"
+                "tag=screen-time、sensitive_confirmed=true，单日 query 用 YYYY-MM-DD。数据缺失不推断。")
         if req.intent == "review" and "review" in modules:
             result["constraints"].append(
                 "本轮复盘方法已返回，不要用 get_guidance 重读这些模块。"
