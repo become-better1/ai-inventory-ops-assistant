@@ -55,12 +55,14 @@ def main():
         refs = imported['new_refs']
         print('6. Preview then atomic import: one flow, two stages, two rules')
         rule_ids = [refs['tidy_rule']['id'],refs['paused']['id']]
-        unknown = call('behavior_candidates',candidate_ids=rule_ids)
+        # Both calls use the same Friday, even when CI runs on a weekend.
+        demo_time = datetime(2026,11,13,23,tzinfo=ZoneInfo(os.environ.get('ASSISTANT_TIMEZONE','Asia/Shanghai'))).isoformat()
+        unknown = call('behavior_candidates',context=dict(local_datetime=demo_time),candidate_ids=rule_ids)
         assert unknown['requires_stage_confirmation']
         assert all('behavior' not in row for row in unknown['possible'])
         print('7. Unknown stage: ask before returning actionable suggestions')
         matched = call('behavior_candidates',context=dict(stage_id=refs['tidy']['id'],
-                       local_datetime=datetime(2026,11,13,23,tzinfo=ZoneInfo(os.environ.get('ASSISTANT_TIMEZONE','Asia/Shanghai'))).isoformat()),candidate_ids=rule_ids)
+                       local_datetime=demo_time),candidate_ids=rule_ids)
         assert len(matched['matched']) == 1
         assert matched['matched'][0]['rule_id'] == refs['tidy_rule']['id']
         print('8. Actual stage beats reference time; paused rule excluded')
