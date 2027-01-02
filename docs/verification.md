@@ -1,5 +1,14 @@
 # 验证记录
 
+## 每日健康摘要验收与发布
+
+2027-01-02 发布 [b9927de](https://github.com/become-better1/ai-inventory-ops-assistant/commit/b9927de05a7470b51c27d9d1c7792011c004f61d)，[GitHub Actions](https://github.com/become-better1/ai-inventory-ops-assistant/actions/runs/53259804470) 通过。使用与回退见[每日健康摘要](health-daily.md)。
+
+- Mac 侧 5 项隔离测试覆盖跨夜、重复、冲突、空值与失败重试。虚构样本的加密包可由服务器正确解密，本地篡改测试被拒绝。距离按原始公里数换算至米，避免先把公里数舍入至两位小数。
+- 服务侧 263 项单元测试、11 项本地检查、演示及 22 项 OpenSpec 校验通过。部署前完成主库备份和校验，沿用 SQLite v4 和 50 个工具。服务、就绪端点与备份定时器正常。
+- 手动执行脚本，首批两个日期新增两条，强制重放新增零条，随后增量检查待发送零条。正式版授权查询仅返回四个业务字段，和 Mac 端逐字段一致，未确认授权时拒绝访问。临时接收目录已清空。
+- 已核对成长、记忆、行为与复盘指导。只验证了直接工具调用，手机端自然对话、首次无人值守触发和 Apple 健康界面逐日对照仍待验证。未修改真实目标、案例或复盘。
+
 ## 屏幕时间验收与发布
 
 2027-01-02 发布。功能提交 [b725bf2](https://github.com/become-better1/ai-inventory-ops-assistant/commit/b725bf2)，正式部署版本 [355f858](https://github.com/become-better1/ai-inventory-ops-assistant/commit/355f858f6242b966b66a43ba210691ecd7ddcc75)。[GitHub Actions](https://github.com/become-better1/ai-inventory-ops-assistant/actions/runs/53245982052) 在 Python 3.12 和 3.14 上通过。
