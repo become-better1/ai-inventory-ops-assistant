@@ -28,8 +28,27 @@
 - **WHEN** 桌面端重复投递、补传或上传非法字段
 - **THEN** 相同数据不产生新版本，修正保留旧版，非法批次整体拒绝，不接收应用流水
 
+### Requirement: 独立授权读取每日健康摘要
+系统 SHALL 在用户明确授权健康摘要且允许读取记忆时，按东八区日期提供睡眠总分钟、步数与步行跑步距离米数，和屏幕时间、普通记忆及个人案例隔离。
+
+#### Scenario: 跨夜与重复导出
+- **WHEN** 已结束的睡眠跨过午夜，且相同汇总被重复导出
+- **THEN** 睡眠按醒来日计一次，活动按活动日统计，标明当天未结束，缺项不作零处理
+
+#### Scenario: 复盘与权限
+- **WHEN** 仅允许查屏幕时间，或未明确确认读取健康摘要
+- **THEN** 不查询健康数据，不自动修改成长目标、案例或复盘，不作医学诊断
+
+#### Scenario: 数据异常与重试
+- **WHEN** 出现未允许字段、冲突、更新丢失已有指标或重复投递
+- **THEN** 拒绝异常批次并保留旧记录，相同摘要不增加版本，修正可按版本回退
+
 ## Regression tests
 
 `python -m unittest test_adaptive test_migrations test_life_integration`
 
 `python -m unittest -q test_mcp.MCPChecks.test_screen_summary_scope test_mcp.MCPChecks.test_screen_invalid_batch`
+
+`python -m unittest -q test_mcp.MCPChecks.test_health_scope test_mcp.MCPChecks.test_health_batch_rollback`
+
+在 `clients/mac` 目录运行 `python3 -m unittest -q test_sync_health`。
